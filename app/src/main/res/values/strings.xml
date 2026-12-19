@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English is the default language. Add values-xx folders to localize. -->
+<resources>
+    <string name="app_name">Claude Dev Exam Prep</string>
+
+    <!-- Navigation -->
+    <string name="tab_home">Home</string>
+    <string name="tab_topics">Study</string>
+    <string name="tab_practice">Practice</string>
+    <string name="tab_exam">Exam</string>
+    <string name="tab_progress">Progress</string>
+    <string name="back">Back</string>
+    <string name="back_home">Back to home</string>
+    <string name="settings">Settings</string>
+    <string name="cancel">Cancel</string>
+    <string name="clear">Clear</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="submit">Submit</string>
+    <string name="options">Options</string>
+    <string name="official">Exam format</string>
+    <string name="none_yet">None yet</string>
+    <string name="minutes_n">%d min</string>
+    <string name="version">Version %s</string>
+
+    <!-- Home -->
+    <string name="home_overall_progress">Overall progress</string>
+    <string name="home_progress_detail">Notes read: %1$s · Questions mastered: %2$s</string>
+    <string name="home_questions_available">Questions available</string>
+    <string name="home_topics_completed">Topics completed</string>
+    <string name="home_modes">Study modes</string>
+    <string name="mode_study_title">Study notes</string>
+    <string name="mode_study_desc">Read every exam skill from start to finish</string>
+    <string name="mode_practice_title">Live questions</string>
+    <string name="mode_practice_desc">Answer and get instant feedback</string>
+    <string name="mode_exam_title">Exam mode</string>
+    <string name="mode_exam_desc">Simulate the exam with a timer and pass mark</string>
+    <string name="home_recent_exams">Recent exams</string>
+    <string name="see_history">History</string>
+    <string name="home_no_exams">You haven\'t taken an exam yet.</string>
+    <string name="resume_exam">Resume exam</string>
+    <string name="resume_exam_detail">Question %1$d of %2$d</string>
+    <string name="resume_practice">Resume practice</string>
+    <string name="resume_practice_detail">Question %1$d of %2$d</string>
+    <string name="resume_reading">Keep reading</string>
+    <string name="passed">Pass</string>
+    <string name="failed">Fail</string>
+    <plurals name="exam_row_detail">
+        <item quantity="one">%1$d of %2$d question correct</item>
+        <item quantity="other">%1$d of %2$d questions correct</item>
+    </plurals>
+
+    <!-- Import -->
+    <string name="filter_all_count">All (%d)</string>
+
+    <!-- Topics / reader -->
+    <string name="search_syllabus">Search the study notes</string>
+    <string name="search_no_results">No results.</string>
+    <string name="no_content_title">No study material</string>
+    <string name="no_content_message">The study material is not available.</string>
+    <string name="topic_no_questions">No questions</string>
+    <plurals name="topic_questions">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
+    <string name="completed">Completed</string>
+    <string name="open_topic">Open topic</string>
+    <string name="topic_code">Skill %s</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="no_bookmarks">No bookmarks. Long-press a paragraph to add one.</string>
+    <string name="bookmark_added">Bookmark added</string>
+    <string name="bookmark_removed">Bookmark removed</string>
+    <string name="mark_completed">Mark as completed</string>
+    <string name="mark_not_completed">Mark as not completed</string>
+    <string name="reader_bookmark_hint">Long-press a paragraph to bookmark it.</string>
+    <string name="reader_end_of_topic">End of topic</string>
+    <string name="practice_this_topic">Practice this topic\'s questions</string>
+    <string name="next_topic">Next: %s</string>
+    <string name="topic_missing_title">Topic not available</string>
+    <string name="topic_missing_message">This topic is not available.</string>
+
+    <!-- Practice -->
+    <string name="practice_type">Practice type</string>
+    <string name="practice_random">Random mix</string>
+    <string name="practice_random_desc">Questions from the whole bank (%d)</string>
+    <string name="practice_by_topic">By topic</string>
+    <string name="practice_by_topic_desc">Choose one or more skills</string>
+    <string name="select_topics">Topics</string>
+    <string name="select_all">All</string>
+    <string name="select_none">None</string>
+    <string name="number_of_questions">Number of questions</string>
+    <string name="all_questions_n">All (%d)</string>
+    <string name="questions_selected">%1$d of %2$d available</string>
+    <string name="prioritize_weak">Prioritize missed and unseen questions</string>
+    <string name="prioritize_weak_desc">First the ones you missed last time, then the ones you have never seen</string>
+    <string name="shuffle_questions">Shuffle questions</string>
+    <string name="shuffle_options">Shuffle answers</string>
+    <string name="shuffle_options_desc">Questions whose answers refer to other answers (\"all of the above\"…) keep their order</string>
+    <string name="start_practice">Start practicing</string>
+    <string name="start_practice_n">Start (%d questions)</string>
+    <string name="select_topic_first">Select at least one topic</string>
+    <string name="no_questions_title">No questions</string>
+    <string name="no_questions_message">There are no questions available to practice.</string>
+    <string name="question_x_of_n">Question %1$d of %2$d</string>
+    <string name="practice_running_score">Correct: %1$d of %2$d</string>
+    <string name="check_answer">Check</string>
+    <string name="next_question">Next question</string>
+    <string name="see_summary">See summary</string>
+    <string name="exit_session">Exit</string>
+    <string name="exit_session_title">Leave this practice?</string>
+    <string name="exit_session_message">Your progress is saved. You can resume later from Home, or finish now and see the summary.</string>
+    <string name="exit_continue_later">Leave and resume later</string>
+    <string name="finish_now">Finish</string>
+    <string name="session_missing_title">Session not available</string>
+    <string name="session_missing_message">The questions of this session are no longer available.</string>
+    <string name="feedback_correct">Correct!</string>
+    <string name="feedback_wrong">Incorrect</string>
+    <string name="feedback_correct_answer">Correct answer: %s</string>
+    <string name="option_selected">Selected</string>
+    <string name="option_your_correct">Your answer · correct</string>
+    <string name="option_correct">Correct answer</string>
+    <string name="option_your_wrong">Your answer · incorrect</string>
+    <string name="explanation">Explanation</string>
+    <string name="related_theory">Related study notes</string>
+    <string name="related_theory_none">No clearly related passage was found in the notes. You can open the full topic.</string>
+    <string name="related_theory_note">Passage from the study notes, selected automatically.</string>
+    <string name="read_full_theory">Read the full topic</string>
+    <string name="practice_summary">Practice summary</string>
+    <string name="accuracy">correct</string>
+    <string name="answered">Answered</string>
+    <string name="correct">Correct</string>
+    <string name="incorrect">Incorrect</string>
+    <string name="unanswered">Unanswered</string>
+    <string name="correct_one">Correct</string>
+    <string name="incorrect_one">Incorrect</string>
+    <string name="unanswered_one">Unanswered</string>
+    <string name="by_topic">Results by topic</string>
+    <string name="incorrect_questions">Missed questions</string>
+    <string name="your_answer">Your answer: %s</string>
+    <string name="correct_answer">Correct answer: %s</string>
+    <string name="see_theory">See notes</string>
+    <string name="retry_wrong">Retry the %d missed</string>
+    <string name="new_session">New session</string>
+    <string name="encourage_high">Great work! Keep it up.</string>
+    <string name="encourage_mid">You\'re on the right track. Review the ones you missed.</string>
+    <string name="encourage_low">Review the notes for the topics with the most misses and try again.</string>
+
+    <string name="questions_disclaimer">Unofficial practice questions written from the Claude Developer learning path, the official exam guide (CCDV-F) and the public Claude documentation. They are not real exam items.</string>
+
+    <!-- Exam -->
+    <string name="exam_official">Real exam format</string>
+    <string name="exam_official_desc">%1$d questions · %2$d minutes · pass with %3$d correct (about 72%%)</string>
+    <string name="exam_distribution">Questions per skill: %s</string>
+    <string name="exam_custom">Custom exam</string>
+    <string name="exam_custom_desc">Choose topics, number of questions, time and scoring</string>
+    <string name="exam_scope">Content</string>
+    <string name="whole_syllabus">All topics</string>
+    <string name="selected_topics">Selected topics</string>
+    <string name="exam_count_limited">Only %d questions are available in the selection.</string>
+    <string name="random_selection">Random selection</string>
+    <string name="random_selection_desc">If off, questions are taken in topic order</string>
+    <string name="time_limit">Time limit</string>
+    <string name="scoring">Scoring</string>
+    <string name="penalty_per_wrong">Penalty per wrong answer</string>
+    <string name="penalty_note">The real exam has no penalty for wrong answers, so by default wrong answers don\'t subtract. Unanswered questions never subtract.</string>
+    <string name="pass_threshold">Pass mark: %s</string>
+    <string name="exam_rules_note">During the exam no answers, explanations or notes are shown. You can review everything after you submit.</string>
+    <string name="start_exam">Start exam</string>
+    <string name="start_exam_n">Start exam (%d questions)</string>
+    <string name="exam_overview">Exam overview</string>
+    <string name="overview_legend">Answered questions are filled in. Tap a number to go to that question.</string>
+    <string name="exam_change_hint">You can change your answer until you submit. Tap an option again to clear it.</string>
+    <string name="review_and_submit">Review and submit</string>
+    <string name="submit_exam">Submit exam</string>
+    <string name="keep_answering">Keep answering</string>
+    <string name="submit_exam_title">Submit the exam?</string>
+    <string name="submit_all_answered">You have answered every question. Once submitted you can\'t change your answers.</string>
+    <plurals name="submit_with_unanswered">
+        <item quantity="one">You have %d unanswered question, which will count as unanswered. Once submitted you can\'t change your answers.</item>
+        <item quantity="other">You have %d unanswered questions, which will count as unanswered. Once submitted you can\'t change your answers.</item>
+    </plurals>
+    <plurals name="answered_of">
+        <item quantity="one">%1$d of %2$d answered</item>
+        <item quantity="other">%1$d of %2$d answered</item>
+    </plurals>
+    <string name="exit_exam_title">Leave the exam?</string>
+    <string name="exit_exam_message">Your answers are saved and the timer stops. You can resume the exam from Home.</string>
+    <string name="exam_result">Exam result</string>
+    <string name="result_passed">PASS</string>
+    <string name="result_failed">FAIL</string>
+    <string name="pass_threshold_was">Pass mark: %s</string>
+    <string name="score">Score</string>
+    <string name="penalty_applied">Penalty: −%s per wrong answer</string>
+    <string name="time_spent">Time spent</string>
+    <string name="of_limit">of %s</string>
+    <string name="comparison">Comparison</string>
+    <string name="vs_last_exam">Compared with your previous exam: %s</string>
+    <string name="vs_average">Compared with your average: %1$s (average %2$s over %3$d exams)</string>
+    <string name="review_questions">Review all questions</string>
+    <string name="review_mistakes">Review mistakes and blanks</string>
+    <string name="repeat_exam">Retake with new questions</string>
+    <string name="exam_missing_title">Exam not available</string>
+    <string name="exam_missing_message">This exam doesn\'t exist or hasn\'t been submitted yet.</string>
+    <string name="exam_review">Exam review</string>
+    <string name="filter_wrong_count">Incorrect (%d)</string>
+    <string name="filter_correct_count">Correct (%d)</string>
+    <string name="filter_unanswered_count">Unanswered (%d)</string>
+    <string name="review_empty">No questions match this filter.</string>
+
+    <!-- Progress -->
+    <string name="statistics">Statistics</string>
+    <string name="exam_history">History</string>
+    <string name="no_history_title">No exams</string>
+    <string name="no_history_message">When you submit an exam it will appear here, with all your answers.</string>
+    <string name="no_stats_title">No data yet</string>
+    <string name="no_stats_message">Practice or take an exam to see your statistics.</string>
+    <string name="exams_completed">Exams</string>
+    <string name="average_score">Average</string>
+    <string name="best_score">Best</string>
+    <string name="questions_answered">Answers</string>
+    <string name="overall_accuracy">Overall accuracy</string>
+    <string name="pass_rate">Passed</string>
+    <string name="recent_trend">Trend (recent exams)</string>
+    <string name="trend_up">You improved %s points since the first exam in the series</string>
+    <string name="trend_down">You dropped %s points since the first exam in the series</string>
+    <string name="accuracy_by_topic">Accuracy by topic</string>
+    <string name="strong_topics">Strong</string>
+    <string name="weak_topics">Needs review</string>
+    <string name="min_answers_note">A topic needs at least 5 answers to be classified.</string>
+    <string name="practice_weak_topics">Practice these topics</string>
+    <string name="most_missed">Most missed questions</string>
+    <string name="missed_times">Missed %1$d of %2$d times</string>
+    <string name="question_not_in_material">(Question no longer in the current material)</string>
+    <string name="practice_missed">Practice these %d questions</string>
+
+    <!-- Settings -->
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_es">English</string>
+    <string name="reading_text_size">Reading text size: %d %%</string>
+    <string name="default_practice_count">Questions per practice: %d</string>
+    <string name="exam_defaults_note">Defaults for the custom exam. The real exam format is always available on the Exam tab.</string>
+    <string name="default_exam_length">Number of questions</string>
+    <string name="exam_timer">Timer</string>
+    <string name="study_material">Study material</string>
+    <string name="no_document">The study material isn\'t ready yet.</string>
+    <string name="document_summary">Material included in the app: %1$d topics and %2$d questions.</string>
+    <string name="data">Data</string>
+    <string name="export_csv">Export history (CSV)</string>
+    <string name="export_json">Export history (JSON)</string>
+    <string name="export_done">History exported</string>
+    <string name="export_failed">Could not export</string>
+    <string name="reset_progress">Reset progress</string>
+    <string name="reset_title">Reset all progress?</string>
+    <string name="reset_message">This deletes your exam history, practice sessions, statistics, bookmarks and reading progress. The study material is not deleted. This can\'t be undone. Type %s to confirm.</string>
+    <string name="reset_keyword">DELETE</string>
+    <string name="reset_confirm">Delete permanently</string>
+    <string name="reset_done">Progress reset</string>
+
+    <!-- Built-in content -->
+    <string name="preparing_title">Preparing the study material</string>
+    <string name="preparing_note">This only happens the first time you open the app.</string>
+    <string name="preparing_failed">Could not prepare the study material: %s</string>
+    <string name="retry">Retry</string>
+
+    <!-- Accessibility -->
+    <string name="cd_bookmarked">Bookmarked</string>
+    <string name="cd_pdf_image">Image</string>
+    <string name="cd_trend_chart">Trend chart: %s</string>
+    <string name="cd_time_remaining">Time remaining %s</string>
+    <string name="cd_question_answered">Question %d, answered</string>
+    <string name="cd_question_unanswered">Question %d, unanswered</string>
+</resources>
