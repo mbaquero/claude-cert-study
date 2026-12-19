@@ -2,8 +2,10 @@
 
 _Last updated: December 19, 2026_
 
-CCDV-F Exam Prep ("the app") is free. It has no ads, no in-app purchases, no subscriptions and no
-account. **The app does not collect, transmit or share any personal data.**
+CCDV-F Exam Prep ("the app", Android package `com.mbaquero.claudecert`) is an unofficial study aid
+published by Mario Baquero Ramos. It is not affiliated with or endorsed by Anthropic.
+The app is free. It has no ads, no in-app purchases, no subscriptions
+and no account. **The app does not collect, transmit or share any personal data.**
 
 ## What data the app uses
 
@@ -17,6 +19,12 @@ account. **The app does not collect, transmit or share any personal data.**
 - It contains no analytics, advertising or tracking tools.
 - It does not access your photos, files, contacts, location, camera or microphone.
 - If you use "Export history", the CSV or JSON file is saved only where you choose.
+
+## Device backup
+
+If you have turned on Android's backup on your phone, Android may include the app's progress in
+your own device backup (for example, your Google account backup), as it does for other apps. This is
+controlled by your phone's settings, and the developer never receives or can see that data.
 
 ## Deleting your data
 

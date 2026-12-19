@@ -13,7 +13,7 @@ The layout of `en-US/` follows the fastlane `supply` convention, so it can also 
 | App icon | `en-US/images/icon.png` | 512 × 512 PNG |
 | Feature graphic | `en-US/images/featureGraphic.png` | 1024 × 500 PNG |
 | Phone screenshots | `en-US/images/phoneScreenshots/*.png` | 1080 × 1920, 2–8 |
-| Privacy policy | `PRIVACY.md` (must be published at a public URL) | |
+| Privacy policy | `../PRIVACY.md` (project root; must be published at a public URL) | |
 | App bundle | `release/app-release.aab` | signed with your upload key |
 
 Sources: `icon.svg` (icon) and `feature-graphic.html` (open in Chrome at 1024 × 500 and take a

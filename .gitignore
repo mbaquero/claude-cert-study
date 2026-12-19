@@ -9,3 +9,6 @@ captures/
 .kotlin/
 __pycache__/
 store-listing/release/*.aab
+*.zip
+*.aab
+*.jks
