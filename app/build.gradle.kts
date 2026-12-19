@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.claudecert.app"
+    namespace = "com.mbaquero.claudecert"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.claudecert.app"
+        applicationId = "com.mbaquero.claudecert"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

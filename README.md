@@ -52,7 +52,7 @@ with `sdk.dir` when you open the project.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The application ID is `com.claudecert.app`.
+The application ID is `com.mbaquero.claudecert`.
 
 ## Publishing on Google Play
 

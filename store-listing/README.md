@@ -1,6 +1,6 @@
 # Google Play listing kit
 
-Everything needed to fill in the Play Console for **CCDV-F Exam Prep** (`com.claudecert.app`).
+Everything needed to fill in the Play Console for **CCDV-F Exam Prep** (`com.mbaquero.claudecert`).
 The layout of `en-US/` follows the fastlane `supply` convention, so it can also be uploaded with
 `fastlane supply` if you ever automate it.
 
