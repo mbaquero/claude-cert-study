@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English is the default language. Add values-xx folders to localize. -->
 <resources>
-    <string name="app_name">Claude Dev Exam Prep</string>
+    <string name="app_name">CCDV-F Exam Prep</string>
 
     <!-- Navigation -->
     <string name="tab_home">Home</string>
@@ -147,7 +147,7 @@
     <string name="encourage_mid">You\'re on the right track. Review the ones you missed.</string>
     <string name="encourage_low">Review the notes for the topics with the most misses and try again.</string>
 
-    <string name="questions_disclaimer">Unofficial practice questions written from the Claude Developer learning path, the official exam guide (CCDV-F) and the public Claude documentation. They are not real exam items.</string>
+    <string name="questions_disclaimer">Unofficial practice questions written from the Claude Developer learning path, the official exam guide (CCDV-F) and the public Claude documentation. They are not real exam items. This app is not affiliated with or endorsed by Anthropic.</string>
 
     <!-- Exam -->
     <string name="exam_official">Real exam format</string>

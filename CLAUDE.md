@@ -1,4 +1,4 @@
-# Claude Dev Exam Prep
+# CCDV-F Exam Prep
 
 Android exam-prep app (Kotlin, Compose, Material 3, Room, DataStore) for the Claude Certified Developer – Foundations exam.
 

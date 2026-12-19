@@ -61,6 +61,10 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.maxHeapSize = "2g"
+                // -PstoreScreenshots renders the Google Play screenshots (see StoreScreenshotTest).
+                if (project.hasProperty("storeScreenshots")) {
+                    it.systemProperty("storeScreenshotsDir", rootProject.file("store-listing/en-US/images/phoneScreenshots").absolutePath)
+                }
             }
         }
     }

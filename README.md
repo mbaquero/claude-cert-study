@@ -1,8 +1,8 @@
-# Claude Dev Exam Prep
+# CCDV-F Exam Prep
 
-Android app to prepare the **Claude Certified Developer – Foundations** exam (CCDV-F). It's built on the
-same architecture as `examenes-piloto-drones` (Kotlin, Jetpack Compose, Material 3, Room, DataStore),
-but the study material is bundled as JSON instead of a PDF. Everything works offline.
+Android app to prepare the **Claude Certified Developer – Foundations** exam (CCDV-F), built with Kotlin,
+Jetpack Compose, Material 3, Room and DataStore. The study material is bundled as JSON and everything
+works offline. It's an independent study aid, not affiliated with or endorsed by Anthropic.
 
 ## Content
 
@@ -52,4 +52,9 @@ with `sdk.dir` when you open the project.
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The application ID is `com.claudecert.app`, so it installs alongside the drones app.
+The application ID is `com.claudecert.app`.
+
+## Publishing on Google Play
+
+Everything for the Play Console is in `store-listing/` (texts, icon, feature graphic, screenshots,
+privacy policy and a checklist). See `store-listing/README.md`.

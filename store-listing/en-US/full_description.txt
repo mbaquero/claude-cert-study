@@ -1,0 +1,28 @@
+Get ready for the Claude Certified Developer – Foundations exam (CCDV-F) with study notes, instant-feedback quizzes and timed mock exams that follow the official exam blueprint.
+
+STUDY NOTES FOR EVERY EXAM SKILL
+• 25 topics, one for each skill in the official blueprint, grouped into the 8 exam domains
+• Agents and workflows, the Claude API, Claude Code, evals and debugging, model selection and cost, prompt and context engineering, security and safety, tools and MCP
+• Search, bookmarks and reading progress, so you always know what's left
+
+LIVE QUESTIONS WITH INSTANT FEEDBACK
+• 259 multiple-choice practice questions
+• Practice by topic or with a random mix
+• Every answer is explained, with the related study notes one tap away
+• Missed and unseen questions come first, so your practice goes where it's needed
+
+REALISTIC MOCK EXAMS
+• Real exam format: 53 questions in 120 minutes, spread across the skills by their blueprint weight
+• Or build a custom exam: choose topics, length, timer and pass mark
+• No answers are shown until you submit, then review every question with filters
+
+TRACK YOUR PROGRESS
+• Exam history, average and best scores, and your trend over time
+• Accuracy by topic, with your strong and weak areas
+• Your most-missed questions, ready to practise again
+
+PRIVATE AND OFFLINE
+• Works fully offline, with no account, ads or tracking
+• Your progress stays on your device. Export it to CSV or JSON whenever you like
+
+Disclaimer: This is an independent study aid. It is not affiliated with, endorsed by or sponsored by Anthropic. "Claude" is a trademark of Anthropic, PBC. The questions are original practice material, not real exam questions, and passing them doesn't guarantee passing the certification exam.
