@@ -118,6 +118,8 @@
     <string name="feedback_correct">Correct!</string>
     <string name="feedback_wrong">Incorrect</string>
     <string name="feedback_correct_answer">Correct answer: %s</string>
+    <string name="feedback_correct_answers">Correct answers: %s</string>
+    <string name="multi_selected_of">%1$d of %2$d selected</string>
     <string name="option_selected">Selected</string>
     <string name="option_your_correct">Your answer · correct</string>
     <string name="option_correct">Correct answer</string>
@@ -140,6 +142,8 @@
     <string name="incorrect_questions">Missed questions</string>
     <string name="your_answer">Your answer: %s</string>
     <string name="correct_answer">Correct answer: %s</string>
+    <string name="your_answers">Your answers: %s</string>
+    <string name="correct_answers">Correct answers: %s</string>
     <string name="see_theory">See notes</string>
     <string name="retry_wrong">Retry the %d missed</string>
     <string name="new_session">New session</string>
@@ -180,6 +184,10 @@
     <plurals name="submit_with_unanswered">
         <item quantity="one">You have %d unanswered question, which will count as unanswered. Once submitted you can\'t change your answers.</item>
         <item quantity="other">You have %d unanswered questions, which will count as unanswered. Once submitted you can\'t change your answers.</item>
+    </plurals>
+    <plurals name="select_n_options">
+        <item quantity="one">Select %d answer.</item>
+        <item quantity="other">Select %d answers.</item>
     </plurals>
     <plurals name="answered_of">
         <item quantity="one">%1$d of %2$d answered</item>

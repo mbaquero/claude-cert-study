@@ -24,7 +24,9 @@ class ContentBankParser(private val bank: ContentBank) {
             if (text.isEmpty()) issues += QuestionIssue.EMPTY_TEXT
             val options = bq.options.mapIndexed { i, o -> ParsedOption(LABELS.getOrElse(i) { "${i + 1}" }, o.trim()) }
             if (options.size < MIN_OPTIONS || options.any { it.text.isEmpty() }) issues += QuestionIssue.TOO_FEW_OPTIONS
-            val correct = bq.answer.takeIf { it in options.indices }
+            val correctAll = (bq.answers.ifEmpty { listOf(bq.answer) }).distinct().sorted()
+            val validAnswers = correctAll.all { it in options.indices } && correctAll.size < options.size
+            val correct = correctAll.first().takeIf { validAnswers }
             if (correct == null) issues += QuestionIssue.NO_CORRECT_ANSWER
             val topicKey = bq.topic.takeIf { it in topicKeys } ?: UNKNOWN_TOPIC_KEY
             if (topicKey == UNKNOWN_TOPIC_KEY) issues += QuestionIssue.UNKNOWN_TOPIC
@@ -33,6 +35,7 @@ class ContentBankParser(private val bank: ContentBank) {
             val parsed = ParsedQuestion(
                 topicKey = topicKey, numberInTopic = n, text = text, options = options, correctIndex = correct,
                 issues = issues, page = 0, sourceId = bq.id, explanation = bq.explanation.trim().ifEmpty { null },
+                correctIndices = if (correct == null) emptyList() else correctAll,
             )
             parsed.copy(relatedBlocks = matcher.related(parsed))
         }

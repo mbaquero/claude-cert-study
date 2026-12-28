@@ -1,6 +1,6 @@
 M = "Domain 6 · Prompt and Context Engineering"
 TOPICS = [
-dict(key="D6.1", code="6.1", module=M, title="Context engineering", weight=3.8,
+dict(key="D6.1", code="6.1", module=M, title="Context management for long-running sessions", weight=3.8,
  courses=["Claude Code 101", "Claude Code in Action", "Claude Platform 101", "Introduction to subagents"],
  notes=[
 "## Context is a budget",
@@ -18,10 +18,16 @@ dict(key="D6.1", code="6.1", module=M, title="Context engineering", weight=3.8,
 "- **/context** shows what fills the window; **/compact [instructions]**, **/clear**, and **/rewind** manage it.",
 "- Keep CLAUDE.md lean; use skills (loaded on demand via **progressive disclosure**) and path-scoped rules instead of one huge file.",
 "- MCP servers and tools add definitions to context; disable unused ones.",
+"## When to start a fresh session",
+"Start fresh, with a short written hand-off of what was tried and learned, when the task changes, when the context is full of failed attempts, or when the agent keeps repeating a mistake after several compactions. Continue when the accumulated context is still the most valuable thing you have.",
 ]),
-dict(key="D6.2", code="6.2", module=M, title="Prompt engineering", weight=4.6,
- courses=["AI Fluency for Builders", "Claude Platform 101", "Claude Code 101"],
+dict(key="D6.2", code="6.2", module=M, title="Prompt revision", weight=3.7,
+ courses=["AI Fluency for Builders", "Claude Platform 101", "Claude Code 101", "AI Capabilities and Limitations", "Claude Platform & Model Foundations"],
  notes=[
+"## Prompting basics",
+"- **Zero-shot**: instructions only.",
+"- **One-shot (single-shot)**: one example of the desired input/output.",
+"- **Few-shot (multi-shot)**: several diverse examples; the most reliable way to teach a format or style. Make examples varied so the model doesn't copy surface details.",
 "## Principles",
 "- **Be clear and direct**: say exactly what you want, for whom, and why. Explaining the purpose or the reason behind a rule helps Claude generalise.",
 "- **Give context**: audience, goal, constraints, what good looks like.",
@@ -44,8 +50,10 @@ dict(key="D6.2", code="6.2", module=M, title="Prompt engineering", weight=4.6,
 "Validate and clean user input before it reaches the prompt: enforce length limits, strip or escape markup that could break your delimiters, wrap user content in tags, and never let it overwrite your instructions.",
 "## Description (AI Fluency)",
 "In the 4D framework, **Description** is communicating effectively with AI: **product description** (what you want: output, format, audience), **process description** (how to approach it: steps, methods) and **performance description** (how the AI should behave in the collaboration: concise or detailed, challenging or supportive).",
+"## Closing the gap and keeping it closed",
+"When a regression eval exposes a gap between intended and actual output, change one thing at a time, re-run the **whole** suite (a fix can break other cases), and keep the failing cases in the suite so the gap stays closed.",
 ]),
-dict(key="D6.3", code="6.3", module=M, title="Output handling", weight=2.6,
+dict(key="D6.3", code="6.3", module=M, title="Structured output and defensive parsing", weight=3.8,
  courses=["AI Fluency for Builders", "Claude Platform 101"],
  notes=[
 "## Producing structured output",
@@ -60,6 +68,24 @@ dict(key="D6.3", code="6.3", module=M, title="Output handling", weight=2.6,
 "Fluent, confident output is not evidence of correctness. Verify claims against sources, ask for **citations or quotes** from provided documents, test generated code, and keep humans in the loop for high-stakes decisions.",
 "## Discernment (AI Fluency)",
 "In the 4D framework, **Discernment** is evaluating AI output critically: **product discernment** (is the output accurate, appropriate, high quality?), **process discernment** (did the AI reason soundly?) and **performance discernment** (is the collaboration working?). For builders this means discernment for **code** (does it work, is it secure and maintainable?) and for **user experience**.",
+]),
+dict(key="D6.4", code="6.4", module=M, title="Grounding and source citation", weight=3.7,
+ courses=["Claude Platform 101", "How context affects Claude's performance and cost"],
+ notes=[
+"## Grounded answers",
+"- Supply the documents, tell Claude to answer **only** from them, and give it an explicit way out: 'If the documents don't contain the answer, say that it isn't in the provided sources.' Without that instruction it tends to fill gaps from general knowledge.",
+"- Put long documents **at the top** of the prompt, each in its own tags with metadata (source, title, date), and the question at the end.",
+"- For long documents, ask Claude to first **extract the relevant quotes** (in tags), then answer from those quotes.",
+"- When code must know the outcome, return it in a **structured output** (for example an answer_found flag) instead of parsing the wording.",
+"## Citations",
+"- Enable **citations** on document blocks (plain text, PDF or custom content). Responses then include citations that point to the exact cited text and its location: character ranges for plain text, page numbers for PDFs, block indices for custom content. Cited text is taken from the source, not regenerated.",
+"- **Custom content** documents let you choose the citable chunks (for example one block per FAQ entry); plain-text documents are split into sentences.",
+"- In retrieval pipelines, return passages as **search_result** blocks (with source and title) so they can be cited like documents.",
+"- Citations don't force every sentence to be sourced: check citation coverage in code when every claim must be backed.",
+"## Full document set or retrieval?",
+"- **Full set in context**: simplest and often most accurate when the corpus fits comfortably and changes rarely; **prompt caching** makes repeated use cheap.",
+"- **Retrieval (RAG)**: needed when the corpus is far larger than the window, changes often (update an index instead of resending everything), or the cost per request must stay low. Keep source IDs for citation.",
+"- Decide on **corpus size**, **cost** and **freshness**, and evaluate retrieval separately from answering: if the right passage wasn't retrieved, no prompt can fix the answer.",
 ]),
 ]
 Q = [
@@ -153,4 +179,49 @@ Q = [
 ("D6.3","A response contains a short explanation followed by a JSON object, and json.loads fails. What is the most robust fix?",
  ["Use structured outputs or a forced tool so the response is pure schema-conformant data","Strip the first 50 characters always","Ask users to fix the output manually","Increase temperature"],
  "Constraining the output format at the source removes fragile text parsing."),
+]
+
+# Added from concepts in the youraidept.com CCDV-F practice set (original wording)
+Q += [
+("D6.4","A support assistant answers hundreds of questions a day from one 60-page handbook that changes about once a quarter. What is the simplest effective design?",
+ ["Put the whole handbook before the question, with a cache breakpoint after it","Build a vector-search pipeline that retrieves a few chunks for each question","Fine-tune a model on the handbook so it no longer needs it in the prompt","Replace the handbook with a short summary to save on input tokens"],
+ "A 60-page handbook fits comfortably in the context window, and caching makes the repeated prefix cheap and fast. Retrieval adds complexity and can miss passages, while fine-tuning and summaries lose the detail answers depend on."),
+("D6.4","A marketplace assistant must answer from 400,000 policy pages, thousands of which are edited every hour, and cite its sources. Which design fits?",
+ ["Retrieve relevant passages per question from an index updated on each edit, with source IDs","Summarise the whole corpus nightly and put the summary in the system prompt","Load as many pages as fit into the context window and cache them each day","Send each question to parallel calls that each read part of the corpus"],
+ "At this size and rate of change, only retrieval from a continuously updated index works: it fetches just the relevant passages and carries IDs for citations. Nightly summaries and daily caches are stale by design, and fanning out over the corpus multiplies cost."),
+("D6.2","A 300-line system prompt grew by accretion and now contains rules that contradict each other. What should you do?",
+ ["Refactor it: remove conflicts, group related rules and re-test on a golden set","Add a line stating that later rules override earlier ones when they conflict","Split the rules across two models and keep whichever answer looks better","Move the whole prompt from the system parameter into the first user turn"],
+ "Contradictions make behaviour unpredictable. Resolve them at the source, organise the prompt, and use evals to confirm nothing regressed. A precedence line leaves the conflicts in place, and moving the text doesn't change it."),
+("D6.4","A benefits assistant answers from general knowledge when the plan documents don't cover a question, and is sometimes wrong. Which instruction helps most?",
+ ["Answer only from the documents, quote the supporting passage, and say when it's not found","You are a senior benefits expert with decades of experience in this field","Always answer every question, even if the documents are incomplete or unclear","Rate your confidence from 1 to 10 and only show answers you rate above 7"],
+ "Grounding instructions (use only the provided sources, quote evidence, admit gaps) cut hallucinations. An expert persona encourages answering from memory, and self-rated confidence isn't a reliable filter."),
+("D6.2","A coding agent's system prompt says 'You can suggest improvements.' Users ask for fixes, but it only describes changes, even though its Edit tool works. What is the fix?",
+ ["Tell it explicitly to make the changes itself when the user asks for a fix","Force a tool call on every turn by setting tool_choice to any","Re-register the Edit tool, because the model can't see it","Compact the context, because it has lost track of the request"],
+ "Current models follow instructions literally; 'you can suggest' frames the job as advising. State the action you want. The trace shows a working tool and no context loss, and forcing a tool call every turn would edit even when only an answer is wanted."),
+("D6.4","A legal tool must show exact quotes with page numbers, but prompted quotes are sometimes reworded and page numbers are off. What is the best fix?",
+ ["Send the PDFs as document blocks with citations enabled and show the cited spans","Add 'quote verbatim and double-check the page numbers' to the system prompt","Have a second model check each quote against the source before showing it","Convert the PDFs to plain text first so the quotes are easier to match"],
+ "With citations enabled, responses point to exact cited text and page ranges in the source documents, which the app can display directly. Prompt rules can still drift, a checker model adds cost and errors, and plain text loses page numbers."),
+("D6.3","A ticket classifier gives inconsistent labels. The prompt lists five category names and says 'categorize appropriately'. What fixes the root cause?",
+ ["Define each category with criteria and edge examples, and restrict output to the five labels","Run the classifier three times on every ticket and keep the majority label","Cache responses so that each ticket keeps the first label it was given","Move to a larger model that can work out what the categories mean"],
+ "Without definitions the model must guess at the boundaries, so labels vary. Clear criteria, boundary examples and an enum or schema for the output make it consistent. Voting and caching hide the inconsistency, and a bigger model still has nothing to apply."),
+]
+
+# Added from concepts in the certsafari.com CCDV-F sample set (original wording)
+Q += [
+("D6.3","A ticket classifier with a four-value enum forces spam and off-topic tickets into the nearest queue, and its self-rated confidence stays high on these misfiles. What is the best fix?",
+ ["Add a fifth 'other' value to the enum and route it to human triage","Switch to free-text output so the model can describe any ticket","Drop tickets whose self-rated confidence is below a threshold","Add an optional notes field where the model can flag doubts"],
+ "When the label set has no valid answer for some inputs, the schema forces a wrong one. An explicit fallback value gives those inputs a correct place to go. Free text loses the guaranteed valid values, self-rated confidence is poorly calibrated, and a notes field doesn't change the routing."),
+]
+
+# Multiple-response questions (select two): (topic, text, options, explanation, k) with the k correct options first
+Q += [
+("D6.1","A long agent run keeps filling its context with old tool output. Which two techniques help?",
+ ["Clear or summarise old tool results once they're no longer needed","Delegate broad searches to a subagent that returns only a summary","Raise max_tokens so that the context window gets larger","Load every file the agent might need at the start of the run","Put a cache breakpoint on the tool results so they stop counting"],
+ "Pruning stale results and isolating verbose exploration in subagents keep the context small and relevant. max_tokens caps output and doesn't enlarge the window, preloading files fills it faster, and cached tokens still occupy the context.", 2),
+("D6.2","Which two changes most often improve a prompt that produces vague, generic answers?",
+ ["State the audience, the goal and what a good answer looks like","Add a few varied examples of the output you want","Write the most important instructions in capital letters","Remove background context so the model has less to read","Ask the model to be creative and do its very best"],
+ "Specific goals, audience and success criteria, plus varied examples, give Claude the information it needs to be specific. Capitals don't add information, removing context makes answers more generic, and vague encouragement doesn't define the target.", 2),
+("D6.3","A service saves Claude's invoice extractions to a database. Which two controls belong before saving?",
+ ["Validate each response against the expected JSON schema","Check business rules in code, such as line items summing to the total","Ask Claude to rate its own accuracy and keep only high scores","Keep the text between the first pair of curly braces and save it","Lower max_tokens so that responses are shorter and easier to parse"],
+ "Schema validation catches malformed or missing fields, and code-based business rules catch values that are well formed but wrong. Self-ratings aren't reliable, ad-hoc brace slicing is fragile, and a lower max_tokens can truncate the JSON.", 2),
 ]

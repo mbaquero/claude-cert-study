@@ -32,16 +32,21 @@ class BundledContentTest {
         val doc = ContentBankParser(bank).parse()
         assertEquals(emptyList<String>(), doc.warnings)
         assertEquals(bank.questions.size, doc.validQuestions.size)
-        // Every question has an explanation and 4 options, and the correct answer is spread over A–D.
-        assertTrue(doc.questions.all { !it.explanation.isNullOrBlank() && it.options.size == 4 })
-        val byLetter = doc.questions.groupingBy { it.correctIndex }.eachCount()
-        assertTrue(byLetter.toString(), (0..3).all { (byLetter[it] ?: 0) >= bank.questions.size / 8 })
+        // Every question has an explanation. Single-answer questions have 4 options with the correct answer
+        // spread over A–D; multiple-response questions have 5 options with 2 correct, one or more per topic.
+        assertTrue(doc.questions.all { !it.explanation.isNullOrBlank() })
+        val (multi, single) = doc.questions.partition { it.correctIndices.size > 1 }
+        assertTrue(single.all { it.options.size == 4 && it.correctIndices.size == 1 })
+        assertTrue(multi.all { it.options.size == 5 && it.correctIndices.size == 2 })
+        assertTrue(bank.topics.all { t -> multi.any { it.topicKey == t.key } })
+        val byLetter = single.groupingBy { it.correctIndex }.eachCount()
+        assertTrue(byLetter.toString(), (0..3).all { (byLetter[it] ?: 0) >= single.size / 8 })
         // The real exam preset covers every blueprint skill weight and adds up to the exam length.
         assertNotNull(doc.examPreset)
         val preset = doc.examPreset!!
-        assertEquals(53, preset.questionCount)
-        assertEquals(53, preset.perTopic.values.sum())
-        assertEquals(39, preset.passMark)
+        assertEquals(70, preset.questionCount)
+        assertEquals(70, preset.perTopic.values.sum())
+        assertEquals(51, preset.passMark)
         preset.perTopic.forEach { (k, v) -> assertTrue("$k needs $v", doc.validQuestions.count { it.topicKey == k } >= v) }
         assertTrue(bank.topics.sumOf { it.weight } in 99.0..101.0)
     }
@@ -55,7 +60,7 @@ class BundledContentTest {
         assertEquals(ContentState.Ready, c.bundledContent.state.value)
         assertEquals(bank.questions.size, c.content.usableQuestions().size)
         assertEquals(bank.topics.size, c.content.topicsOnce().size)
-        assertEquals(53, c.content.preset()!!.questionCount)
+        assertEquals(70, c.content.preset()!!.questionCount)
 
         val examId = c.study.startExam(ExamConfig(questionCount = 5), emptyMap())
         c.study.submitExam(examId, 10)

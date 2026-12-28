@@ -81,7 +81,7 @@ interface ContentDao {
     )
     fun observeUsableQuestionCount(): Flow<Int>
 
-    @Query("UPDATE question SET correctIndex = :correctIndex, text = :text, excluded = :excluded, editedByUser = 1, issues = :issues WHERE id = :id")
+    @Query("UPDATE question SET correctIndex = :correctIndex, correctIndices = '', text = :text, excluded = :excluded, editedByUser = 1, issues = :issues WHERE id = :id")
     suspend fun updateQuestion(id: Long, text: String, correctIndex: Int?, excluded: Boolean, issues: String)
 
     @Query("UPDATE answer_option SET text = :text WHERE id = :id")
@@ -126,8 +126,8 @@ interface ExamDao {
     @Insert
     suspend fun insertResponses(r: List<ExamResponseEntity>)
 
-    @Query("UPDATE exam_response SET selectedDisplayIndex = :selected WHERE examId = :examId AND position = :position")
-    suspend fun setAnswer(examId: Long, position: Int, selected: Int?)
+    @Query("UPDATE exam_response SET selectedDisplayIndex = :selected, selectedDisplayIndices = :all WHERE examId = :examId AND position = :position")
+    suspend fun setAnswer(examId: Long, position: Int, selected: Int?, all: String = "")
 
     @Query("UPDATE exam_attempt SET currentIndex = :index, elapsedSec = :elapsed WHERE id = :examId AND status = 'IN_PROGRESS'")
     suspend fun saveProgress(examId: Long, index: Int, elapsed: Int)

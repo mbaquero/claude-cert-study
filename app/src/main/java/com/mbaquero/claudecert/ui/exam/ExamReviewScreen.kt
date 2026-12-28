@@ -44,6 +44,7 @@ import com.mbaquero.claudecert.data.db.ExamResponseEntity
 import com.mbaquero.claudecert.ui.components.AppScaffold
 import com.mbaquero.claudecert.ui.components.ExplanationCard
 import com.mbaquero.claudecert.ui.components.LoadingBox
+import com.mbaquero.claudecert.ui.components.MultiSelectHint
 import com.mbaquero.claudecert.ui.components.OptionCard
 import com.mbaquero.claudecert.ui.components.OptionState
 import com.mbaquero.claudecert.ui.components.RelatedTheoryCard
@@ -61,6 +62,9 @@ data class ReviewItem(
     val theory: List<String>,
     /** Whether the topic still exists in the current study material (for the theory shortcut). */
     val topicAvailable: Boolean,
+    /** Correct and selected display indices (several for a multiple-response question). */
+    val correct: Set<Int> = setOf(response.correctDisplayIndex),
+    val selected: Set<Int> = setOfNotNull(response.selectedDisplayIndex),
 )
 
 class ExamReviewViewModel(private val c: AppContainer, private val examId: Long) : ViewModel() {
@@ -74,7 +78,7 @@ class ExamReviewViewModel(private val c: AppContainer, private val examId: Long)
             if (exam?.status != StudyRepository.STATUS_SUBMITTED) { _items.value = emptyList(); return@launch }
             val topics = c.content.topicsOnce().map { it.key }.toSet()
             _items.value = c.study.examResponses(examId).map { r ->
-                ReviewItem(r, c.study.decodeOptions(r), c.study.decodeTheory(r), r.topicKey in topics)
+                ReviewItem(r, c.study.decodeOptions(r), c.study.decodeTheory(r), r.topicKey in topics, c.study.correctDisplaySet(r), c.study.selectedDisplaySet(r))
             }
         }
     }
@@ -98,7 +102,7 @@ fun ExamReviewScreen(nav: NavHostController, examId: Long, initialFilter: String
                 ReviewFilter.ALL -> true
                 ReviewFilter.WRONG -> it.response.isCorrect != true
                 ReviewFilter.CORRECT -> it.response.isCorrect == true
-                ReviewFilter.UNANSWERED -> it.response.selectedDisplayIndex == null
+                ReviewFilter.UNANSWERED -> it.response.isCorrect == null
             }
         }
         LazyColumn(
@@ -115,7 +119,7 @@ fun ExamReviewScreen(nav: NavHostController, examId: Long, initialFilter: String
                         Text(stringResource(R.string.filter_correct_count, all.count { it.response.isCorrect == true }))
                     })
                     FilterChip(filter == ReviewFilter.UNANSWERED, { filter = ReviewFilter.UNANSWERED }, {
-                        Text(stringResource(R.string.filter_unanswered_count, all.count { it.response.selectedDisplayIndex == null }))
+                        Text(stringResource(R.string.filter_unanswered_count, all.count { it.response.isCorrect == null }))
                     })
                 }
             }
@@ -148,14 +152,15 @@ private fun ReviewCard(item: ReviewItem, onTheory: () -> Unit) {
                 Text("${r.position + 1}. $label · ${r.topicTitle}", style = MaterialTheme.typography.labelLarge, color = color, modifier = Modifier.padding(start = 6.dp))
             }
             Text(r.questionText, style = MaterialTheme.typography.titleMedium)
+            if (item.correct.size > 1) MultiSelectHint(item.correct.size, item.selected.size)
             item.options.forEachIndexed { i, o ->
                 val state = when {
-                    i == r.correctDisplayIndex && i == r.selectedDisplayIndex -> OptionState.CORRECT
-                    i == r.correctDisplayIndex -> OptionState.CORRECT_NOT_SELECTED
-                    i == r.selectedDisplayIndex -> OptionState.WRONG_SELECTED
+                    i in item.correct && i in item.selected -> OptionState.CORRECT
+                    i in item.correct -> OptionState.CORRECT_NOT_SELECTED
+                    i in item.selected -> OptionState.WRONG_SELECTED
                     else -> OptionState.DISABLED
                 }
-                OptionCard(optionLetter(i), o, state, onClick = {}, enabled = false)
+                OptionCard(optionLetter(i), o, state, onClick = {}, enabled = false, multi = item.correct.size > 1)
             }
             ExplanationCard(r.explanation)
             RelatedTheoryCard(item.theory, onOpenTheory = if (item.topicAvailable) onTheory else null)

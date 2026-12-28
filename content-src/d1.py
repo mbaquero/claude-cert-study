@@ -1,7 +1,7 @@
 M = "Domain 1 · Agents and Workflows"
 TOPICS = [
-dict(key="D1.1", code="1.1", module=M, title="Agent architecture", weight=4.5,
- courses=["Claude Platform 101", "Introduction to subagents", "AI Fluency for Builders"],
+dict(key="D1.1", code="1.1", module=M, title="Architecture and runtime selection", weight=5.7,
+ courses=["Claude Platform 101", "Introduction to subagents", "AI Fluency for Builders", "Claude Code in Action"],
  notes=[
 "## Workflows vs. agents",
 "A **workflow** orchestrates LLM calls and tools through **predefined code paths**: you decide the steps. An **agent** lets the model **dynamically direct its own process and tool use**, deciding the next step from what it observes.",
@@ -22,8 +22,17 @@ dict(key="D1.1", code="1.1", module=M, title="Agent architecture", weight=4.5,
 "- Avoid subagents for small, tightly coupled tasks where the parent needs the details, or where sequential edits to the same files would conflict.",
 "## Delegation (AI Fluency)",
 "The **4D framework** (Delegation, Description, Discernment, Diligence) starts with **Delegation**: deciding what work should be done by humans, by AI, or together. It requires **problem awareness** (what success looks like), **platform awareness** (what each tool can and can't do) and choosing the interaction mode: **automation** (AI does a defined task), **augmentation** (human and AI collaborate) or **agency** (AI acts independently within boundaries you set).",
+"## Choosing by requirements, error tolerance and audit",
+"- **Predictable steps** and **strict audit** → a **workflow**: a fixed code path where each step is logged and testable, with Claude inside individual steps.",
+"- **Open-ended** tasks whose steps can't be known in advance → an **agent** that decides its own next action.",
+"- **Error tolerance**: where a mistake is costly or irreversible, keep the model's freedom small: deterministic steps, approval gates, narrow tools.",
+"- **Audit constraints**: regulators often need to see which step made which decision. Workflows, and orchestrators with logged subagent hand-offs, make that easy; one free-running agent makes it hard.",
+"- **Execution environment**: a **self-hosted harness** (your own loop or the Agent SDK) when data, network or tools must stay on your infrastructure; a **managed, sandboxed runtime** (Claude Managed Agents) when Anthropic should run the loop, the sandbox and the session history.",
+"## Self-hosted vs. Anthropic-hosted",
+"- **Self-hosted** (your loop or the Agent SDK on your infrastructure): full control of data, network, tools and deployment; you operate sandboxing, scaling and state.",
+"- **Anthropic-hosted** (Managed Agents): less infrastructure, built-in sandbox and stored event history; less low-level control, and data-retention requirements (e.g. ZDR) must be checked.",
 ]),
-dict(key="D1.2", code="1.2", module=M, title="Agent construction with Claude", weight=5.3,
+dict(key="D1.2", code="1.2", module=M, title="Agent SDK construction and hooks", weight=5.7,
  courses=["Claude Platform 101", "Claude Code in Action"],
  notes=[
 "## The agent loop",
@@ -35,13 +44,15 @@ dict(key="D1.2", code="1.2", module=M, title="Agent construction with Claude", w
 "- **SDK Tool Runner**: the client SDKs (Python, TypeScript) can run the tool loop for you: you define tools as functions and the runner calls them and feeds results back until Claude finishes. Learn the manual loop first so you know what the runner automates.",
 "- **Claude Agent SDK**: the agent harness that powers **Claude Code**, available as a library (Python and TypeScript). It provides built-in tools (file read/write/edit, Bash, Glob, Grep, web search/fetch), context compaction, permissions, **hooks**, subagents, MCP integration and sessions. You call **query()** with a prompt and options such as allowed tools, permission mode, system prompt and MCP servers.",
 "- **Claude Managed Agents** (beta): Anthropic runs the agent loop and tools for you in a **managed sandbox** (or a self-hosted sandbox). You define an **agent** (model, system prompt, tools, MCP servers, skills), an **environment**, and start **sessions**; your app consumes an **event stream** (server-sent events) and can steer or interrupt. Good for long-running, asynchronous tasks with minimal infrastructure work.",
-"## Self-hosted vs. Anthropic-hosted",
-"- **Self-hosted** (your loop or the Agent SDK on your infrastructure): full control of data, network, tools and deployment; you operate sandboxing, scaling and state.",
-"- **Anthropic-hosted** (Managed Agents): less infrastructure, built-in sandbox and stored event history; less low-level control, and data-retention requirements (e.g. ZDR) must be checked.",
 "## Hooks for deterministic actions",
 "Prompts are suggestions; **hooks** are code that runs at fixed points of the agent lifecycle (e.g. **PreToolUse**, **PostToolUse**, **Stop**). Use them for things that must happen every time: blocking dangerous commands, running formatters or tests after edits, logging, or notifications. They are available in Claude Code and in the Agent SDK.",
+"## Hooks and permission callbacks in the Agent SDK",
+"- The Agent SDK takes **hooks** in its options (PreToolUse, PostToolUse, Stop, UserPromptSubmit and others), each with a **matcher** on the tool name and a callback.",
+"- A **PreToolUse** callback can return a **deny** decision with a reason; a **PostToolUse** callback runs after a tool succeeds (audit logging, formatting); a **Stop** hook can block the agent from finishing until a condition holds, such as tests passing.",
+"- **allowedTools / disallowedTools** and the **permission mode** decide what runs without asking; a **permission callback** (canUseTool) decides anything else at runtime, with any logic you need.",
+"- Required actions (log every refund, run the formatter, verify identity first) belong in hooks or loop code, not only in the prompt: the model can skip an instruction, but it can't skip code.",
 ]),
-dict(key="D1.3", code="1.3", module=M, title="Agent patterns and frameworks", weight=4.9,
+dict(key="D1.3", code="1.3", module=M, title="Agent pattern diagnosis", weight=5.6,
  courses=["Claude Platform 101", "Introduction to subagents", "Claude Code 101"],
  notes=[
 "## Core agent patterns",
@@ -63,6 +74,13 @@ dict(key="D1.3", code="1.3", module=M, title="Agent patterns and frameworks", we
 "- **Strands Agents** (AWS, open source): a **model-driven** SDK where you supply a model, a prompt and tools, and the model plans and calls tools in a loop; integrates with Bedrock and MCP.",
 "- **PydanticAI**: a Python framework centred on **type-safe**, Pydantic-validated inputs, tool arguments and structured outputs.",
 "Trade-off: frameworks speed up development but add abstraction layers that can hide the prompts and responses, making debugging harder. Make sure you understand the underlying calls; many patterns need only a few lines of direct API code.",
+"## Diagnosing a misbehaving agent",
+"- **Never stops, or repeats identical calls**: loop termination is missing. Cap iterations, detect repeated calls and failures, and return informative errors.",
+"- **Stops too early**: the loop ends on the first text block instead of checking **stop_reason** (end_turn vs. tool_use), or a **max_tokens** stop is treated as finished.",
+"- **A subagent did the wrong thing**: it lacked context only the lead had. Subagents start fresh, so pass the specific scope, findings and constraints, and ask for a structured report.",
+"- **The lead's context fills up**: subagents return raw content instead of summaries, so isolation isn't working.",
+"- **Forgets across sessions**: memory is missing. Persist decisions in files or the memory tool and reload them.",
+"- **Degrades on long runs**: context-window management is missing. Prune used tool output, compact, or delegate.",
 ]),
 ]
 Q = [
@@ -113,13 +131,13 @@ Q = [
 ("D1.2","Which statement about the Claude Agent SDK is correct?",
  ["It exposes the harness behind Claude Code (built-in file and shell tools, permissions, hooks, subagents, MCP, compaction) as a library","It is a no-code tool for building chatbots in a browser","It only works with Amazon Bedrock","It removes the need for any permission configuration"],
  "The Agent SDK packages the same agent harness that powers Claude Code for use in your own applications, in Python and TypeScript. Permissions and tool restrictions are still yours to configure."),
-("D1.2","A company wants Claude to run long, asynchronous tasks in a sandbox with file system and shell access, without building or operating the agent loop or the infrastructure themselves. Which option fits best?",
+("D1.1","A company wants Claude to run long, asynchronous tasks in a sandbox with file system and shell access, without building or operating the agent loop or the infrastructure themselves. Which option fits best?",
  ["Claude Managed Agents","A hand-written Messages API loop on their own servers","The Message Batches API","A single call with extended output"],
  "Managed Agents provides the agent harness, tool execution and sandboxed runtime on Anthropic's infrastructure, and streams events back to your app. Batches are for offline single requests, not interactive tool loops."),
-("D1.2","In Claude Managed Agents, what is a session?",
+("D1.1","In Claude Managed Agents, what is a session?",
  ["A running instance of an agent in an environment, performing a task and producing events and outputs","The API key used to authenticate","A saved prompt template","A billing period"],
  "An agent definition (model, prompt, tools) runs inside an environment as a session. Your app sends user events and receives a stream of events from it."),
-("D1.2","A regulated company must keep all agent data and tool execution inside its own network. Which deployment model should they choose?",
+("D1.1","A regulated company must keep all agent data and tool execution inside its own network. Which deployment model should they choose?",
  ["A self-hosted harness (for example the Agent SDK or their own loop, or a self-hosted sandbox) on their infrastructure","Anthropic-hosted cloud sandboxes with default settings","Running the agent in a personal claude.ai chat","Sending everything through the Batches API"],
  "Self-hosted deployment keeps tool execution and data under the company's control. Anthropic-hosted sandboxes reduce operational work but run on Anthropic's infrastructure."),
 ("D1.2","An agent must run the project's formatter after every file edit, with no exceptions. What is the most reliable way to ensure this?",
@@ -162,4 +180,40 @@ Q = [
 ("D1.3","Several subagents are asked to edit the same file in parallel. What is the most likely result?",
  ["Conflicting or lost edits, because each works from its own copy of the context without coordination","Faster, conflict-free edits","The parent agent merges changes automatically with no risk","An API error that prevents parallel subagents"],
  "Parallel subagents work best on independent tasks. Concurrent edits to the same files conflict; sequence them or isolate them (for example in separate worktrees)."),
+]
+
+# Added from concepts in the youraidept.com CCDV-F practice set (original wording)
+Q += [
+("D1.2","An Agent SDK review agent is configured with allowedTools set to Read, Grep and Glob and the acceptEdits permission mode, yet it modified a source file. What is the right fix?",
+ ["Put Edit, Write and Bash in disallowedTools, because allowedTools only pre-approves tools","Lower maxTurns so the agent has less time to drift into editing files","Add a system-prompt line saying the agent must never edit any files","Keep the configuration and revert any edited files after each run"],
+ "allowedTools auto-approves the listed tools; it doesn't remove the others. Unlisted tools fall back to the permission mode, and acceptEdits approves file edits. disallowedTools makes those tools unavailable. Prompt rules are advisory, and reverting afterwards doesn't prevent the change."),
+("D1.2","A billing agent calls find_invoice fourteen times in a row with identical arguments. Each call returns an empty list, until the context fills up. Which fix addresses the cause?",
+ ["Return an explicit 'no match' result with a next step, and stop on repeated identical calls","Raise the maximum number of turns so the agent has room to finish its search","Switch to a larger model tier so it notices sooner that the search is failing","Cache find_invoice responses so each repeated call returns more quickly"],
+ "An empty array gives the model no signal to change course. A clear 'no invoice matches; try X or ask the user' result helps it adapt, and a harness check on repeated identical calls is a deterministic exit. More turns, a bigger model or faster calls leave the loop running."),
+("D1.3","A document-approval workflow sometimes needs a manager's input, which can take hours to arrive. How should that step handle it?",
+ ["Persist the workflow state, pause, and resume from that point when the input arrives","Fill in a default answer so the workflow finishes without waiting for a review","Keep the process running and poll for the manager's answer every few seconds","Fail the run and restart the whole workflow from the start once input arrives"],
+ "A durable pause saves progress and resumes exactly where it stopped. Defaults skip the human review the step exists for, polling holds resources for hours, and restarting repeats completed work."),
+("D1.3","A lead agent traced a failing test to billing/tax.py, then delegated 'fix the failing test' to a subagent, which edited an unrelated test file. What went wrong?",
+ ["The subagent starts with a fresh context, so the brief lacked the file, error and done criteria","The subagent ran on a smaller model that can't handle multi-file debugging tasks","The subagent inherited too much of the lead's context and was confused by it","Subagents can't edit files, so it worked around that limit in the wrong place"],
+ "Subagents don't see the parent's conversation. The delegation message must carry everything they need: the file, the error output, constraints and what 'done' means. Model size isn't the issue, and inheriting too much context contradicts how subagents are isolated."),
+]
+
+# Added from concepts in the certsafari.com CCDV-F sample set (original wording)
+Q += [
+("D1.2","A hand-written agent loop exits as soon as a response contains a text block. Runs often stop early, because Claude writes a sentence before its tool calls. What is the fix?",
+ ["Keep looping while stop_reason is tool_use, and exit only on end_turn or a budget","Exit only when the text block contains a phrase such as 'task complete'","Always run a fixed number of iterations, whatever the response contains","Tell Claude in the system prompt never to write text next to tool calls"],
+ "A response can hold text and tool_use blocks together. stop_reason, not the presence of text, says whether Claude is waiting on tools. Phrase matching is unreliable, a fixed count can't detect completion, and suppressing text doesn't fix the control flow."),
+]
+
+# Multiple-response questions (select two): (topic, text, options, explanation, k) with the k correct options first
+Q += [
+("D1.1","Which two situations favour a predefined workflow over an autonomous agent?",
+ ["The steps are known in advance and are the same for every input","Auditors need predictable cost and the same sequence of calls on every run","The number of steps depends on what is discovered along the way","The task is open-ended research whose path can't be planned ahead","The environment gives rich feedback, such as a test suite, after each step"],
+ "Workflows fit fixed, known steps and give predictability, auditability and consistent cost. Agents fit open-ended problems whose steps can't be predicted, especially when feedback such as tests lets the model check its own progress.", 2),
+("D1.2","Your hand-written agent loop receives a response with stop_reason tool_use. Which two things must your next request do?",
+ ["Keep the assistant's response, with its tool_use blocks, unchanged in the history","Send a user message with a tool_result for every tool_use id in that response","Remove the tool definitions so that Claude can't call another tool","Set tool_choice to none so that Claude writes its final answer","Send only the tool results, because the API remembers the earlier turns"],
+ "The Messages API is stateless, so the history must include the assistant turn exactly as returned, followed by a user message answering every tool_use id with a tool_result. Tools stay defined so Claude can keep working, and nothing is remembered between requests.", 2),
+("D1.3","Which two design choices make a code-review subagent more reliable?",
+ ["Give it only read-only tools such as Read, Grep and Glob","Ask it to report findings in a fixed format with file, line and severity","Let it read the parent's full conversation so it has every detail","Give it every tool the parent has so it never gets stuck","Leave its description empty so the parent uses it for every task"],
+ "A focused subagent has the tools its job needs (a reviewer doesn't need to edit) and returns a structured result the parent can use directly. Subagents start with their own fresh context, and a clear 'when to use' description is what lets the parent delegate to them correctly.", 2),
 ]

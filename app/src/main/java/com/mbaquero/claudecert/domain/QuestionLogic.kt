@@ -83,16 +83,26 @@ object OptionShuffler {
     }
 
     fun correctDisplayIndex(order: List<Int>, correctSourceIndex: Int): Int = order.indexOf(correctSourceIndex)
+
+    fun correctDisplayIndices(order: List<Int>, correctSourceIndices: Collection<Int>): List<Int> =
+        correctSourceIndices.map { order.indexOf(it) }.sorted()
 }
 
 object Scoring {
     /**
      * @param answers pairs of (correct display index, selected display index or null if unanswered).
      */
-    fun score(answers: List<Pair<Int, Int?>>, rules: ScoringRules): ScoreResult {
+    fun score(answers: List<Pair<Int, Int?>>, rules: ScoringRules): ScoreResult =
+        scoreSets(answers.map { (c, s) -> setOf(c) to setOfNotNull(s) }, rules)
+
+    /**
+     * @param answers pairs of (correct display indices, selected display indices; empty if unanswered).
+     * Multiple-response questions are all-or-nothing: correct only if exactly the correct options are selected.
+     */
+    fun scoreSets(answers: List<Pair<Set<Int>, Set<Int>>>, rules: ScoringRules): ScoreResult {
         val total = answers.size
-        val correct = answers.count { (c, s) -> s != null && s == c }
-        val unanswered = answers.count { it.second == null }
+        val correct = answers.count { (c, s) -> s.isNotEmpty() && s == c }
+        val unanswered = answers.count { it.second.isEmpty() }
         val incorrect = total - correct - unanswered
         val score = correct * rules.pointsPerCorrect - incorrect * rules.penaltyPerWrong
         val maxScore = total * rules.pointsPerCorrect

@@ -46,6 +46,7 @@ import com.mbaquero.claudecert.AppContainer
 import com.mbaquero.claudecert.R
 import com.mbaquero.claudecert.data.StudyRepository
 import com.mbaquero.claudecert.data.db.TheoryBlockEntity
+import com.mbaquero.claudecert.domain.IndexList
 import com.mbaquero.claudecert.domain.OptionShuffler
 import com.mbaquero.claudecert.domain.Question
 import com.mbaquero.claudecert.ui.components.AppScaffold
@@ -53,6 +54,7 @@ import com.mbaquero.claudecert.ui.components.EmptyState
 import com.mbaquero.claudecert.ui.components.ExplanationCard
 import com.mbaquero.claudecert.ui.components.FeedbackBanner
 import com.mbaquero.claudecert.ui.components.LoadingBox
+import com.mbaquero.claudecert.ui.components.MultiSelectHint
 import com.mbaquero.claudecert.ui.components.OptionCard
 import com.mbaquero.claudecert.ui.components.OptionState
 import com.mbaquero.claudecert.ui.components.RelatedTheoryCard
@@ -72,15 +74,18 @@ data class PracticeUi(
     val topicTitles: Map<String, String>,
     /** Display order for the current question: element i = source index shown at position i. */
     val order: List<Int>,
-    val selectedDisplay: Int? = null,
-    /** Source index answered, once submitted. */
-    val answeredSource: Int? = null,
+    /** Selected display positions (several for a multiple-response question). */
+    val selectedDisplays: Set<Int> = emptySet(),
+    /** Source indices answered, once submitted. */
+    val answeredSources: Set<Int>? = null,
     val related: List<TheoryBlockEntity> = emptyList(),
     val correctSoFar: Int = 0,
     val submitting: Boolean = false,
 ) {
     val question: Question get() = questions[index]
-    val submitted: Boolean get() = answeredSource != null
+    val submitted: Boolean get() = answeredSources != null
+    /** The answer can be checked once exactly the required number of options is selected. */
+    val canSubmit: Boolean get() = selectedDisplays.size == question.requiredSelections && !submitting
 }
 
 class PracticeSessionViewModel(private val c: AppContainer, private val sessionId: Long) : ViewModel() {
@@ -107,26 +112,33 @@ class PracticeSessionViewModel(private val c: AppContainer, private val sessionI
             val titles = c.content.topicsOnce().associate { it.key to it.title }
             val index = session.currentIndex.coerceIn(0, questions.size - 1)
             _ui.value = PracticeUi(sessionId, questions, index, titles, orderFor(questions[index], index), correctSoFar = responses.count { it.correct })
-            responses.firstOrNull { it.position == index }?.let { r -> showFeedback(r.selectedIndex) }
+            responses.firstOrNull { it.position == index }?.let { r -> showFeedback(IndexList.decode(r.selectedIndices, r.selectedIndex).toSet()) }
         }
     }
 
     private fun orderFor(q: Question, position: Int): List<Int> =
         OptionShuffler.order(q.options, shuffleOptions, Random(sessionId * 7919 + position))
 
-    fun select(display: Int) = _ui.update { if (it == null || it.submitted) it else it.copy(selectedDisplay = display) }
+    fun select(display: Int) = _ui.update { s ->
+        when {
+            s == null || s.submitted -> s
+            !s.question.multi -> s.copy(selectedDisplays = setOf(display))
+            display in s.selectedDisplays -> s.copy(selectedDisplays = s.selectedDisplays - display)
+            s.selectedDisplays.size >= s.question.requiredSelections -> s // already at the limit: clear one first
+            else -> s.copy(selectedDisplays = s.selectedDisplays + display)
+        }
+    }
 
     fun submit() {
         val s = _ui.value ?: return
-        val display = s.selectedDisplay ?: return
-        if (s.submitted || s.submitting) return
+        if (!s.canSubmit || s.submitted) return
         _ui.value = s.copy(submitting = true)
         viewModelScope.launch {
             try {
-                val source = s.order[display]
-                val correct = c.study.answerPractice(sessionId, s.index, s.question, s.topicTitles[s.question.topicKey] ?: "", source)
+                val sources = s.selectedDisplays.map { s.order[it] }.toSet()
+                val correct = c.study.answerPractice(sessionId, s.index, s.question, s.topicTitles[s.question.topicKey] ?: "", sources)
                 _ui.update { it?.copy(correctSoFar = it.correctSoFar + if (correct) 1 else 0) }
-                showFeedback(source)
+                showFeedback(sources)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 android.util.Log.e("PracticeSession", "Could not save answer", e)
@@ -136,10 +148,10 @@ class PracticeSessionViewModel(private val c: AppContainer, private val sessionI
         }
     }
 
-    private suspend fun showFeedback(source: Int) {
+    private suspend fun showFeedback(sources: Set<Int>) {
         val s = _ui.value ?: return
         val related = c.content.relatedTheory(s.question)
-        _ui.value = s.copy(answeredSource = source, selectedDisplay = s.order.indexOf(source), related = related, submitting = false)
+        _ui.value = s.copy(answeredSources = sources, selectedDisplays = sources.map { s.order.indexOf(it) }.toSet(), related = related, submitting = false)
     }
 
     fun next() {
@@ -150,7 +162,7 @@ class PracticeSessionViewModel(private val c: AppContainer, private val sessionI
             if (nextIndex >= s.questions.size) {
                 _finished.value = true
             } else {
-                _ui.value = s.copy(index = nextIndex, order = orderFor(s.questions[nextIndex], nextIndex), selectedDisplay = null, answeredSource = null, related = emptyList())
+                _ui.value = s.copy(index = nextIndex, order = orderFor(s.questions[nextIndex], nextIndex), selectedDisplays = emptySet(), answeredSources = null, related = emptyList())
             }
         }
     }
@@ -184,7 +196,7 @@ fun PracticeSessionScreen(nav: NavHostController, sessionId: Long) {
                     Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp)) {
                         if (!s.submitted) {
                             Button(
-                                onClick = vm::submit, enabled = s.selectedDisplay != null && !s.submitting,
+                                onClick = vm::submit, enabled = s.canSubmit,
                                 modifier = Modifier.fillMaxWidth().height(52.dp),
                             ) { Text(stringResource(R.string.check_answer)) }
                         } else {
@@ -254,27 +266,35 @@ private fun QuestionContent(s: PracticeUi, modifier: Modifier, onSelect: (Int) -
             Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                 Text(s.topicTitles[q.topicKey] ?: q.topicKey, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(q.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 4.dp))
+                if (q.multi) MultiSelectHint(q.requiredSelections, s.selectedDisplays.size, Modifier.padding(top = 8.dp))
             }
         }
+        val answered = s.answeredSources.orEmpty()
         s.order.forEachIndexed { display, source ->
             item(key = "opt-${s.index}-$display") {
+                val isCorrect = source in q.correctIndices
                 val state = when {
-                    !s.submitted -> if (s.selectedDisplay == display) OptionState.SELECTED else OptionState.IDLE
-                    source == q.correctIndex && source == s.answeredSource -> OptionState.CORRECT
-                    source == q.correctIndex -> OptionState.CORRECT_NOT_SELECTED
-                    source == s.answeredSource -> OptionState.WRONG_SELECTED
+                    !s.submitted -> if (display in s.selectedDisplays) OptionState.SELECTED else OptionState.IDLE
+                    isCorrect && source in answered -> OptionState.CORRECT
+                    isCorrect -> OptionState.CORRECT_NOT_SELECTED
+                    source in answered -> OptionState.WRONG_SELECTED
                     else -> OptionState.DISABLED
                 }
-                OptionCard(optionLetter(display), q.options[source], state, onClick = { onSelect(display) }, enabled = !s.submitted, modifier = Modifier.widthIn(max = 720.dp))
+                OptionCard(
+                    optionLetter(display), q.options[source], state, onClick = { onSelect(display) }, enabled = !s.submitted,
+                    modifier = Modifier.widthIn(max = 720.dp), multi = q.multi,
+                )
             }
         }
         if (s.submitted) {
             item(key = "feedback-${s.index}") {
-                val correctDisplay = s.order.indexOf(q.correctIndex)
+                val correctText = q.correctIndices.map { s.order.indexOf(it) to it }.sortedBy { it.first }
+                    .joinToString("\n") { (display, source) -> "${optionLetter(display)}) ${q.options[source]}" }
                 FeedbackBanner(
-                    correct = s.answeredSource == q.correctIndex,
-                    correctAnswer = "${optionLetter(correctDisplay)}) ${q.options[q.correctIndex]}",
+                    correct = q.isCorrect(answered),
+                    correctAnswer = correctText,
                     modifier = Modifier.widthIn(max = 720.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    multi = q.multi,
                 )
             }
             item(key = "explanation-${s.index}") { ExplanationCard(q.explanation, Modifier.widthIn(max = 720.dp)) }

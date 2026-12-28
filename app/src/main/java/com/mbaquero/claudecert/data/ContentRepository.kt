@@ -10,6 +10,7 @@ import com.mbaquero.claudecert.data.db.QuestionWithOptions
 import com.mbaquero.claudecert.data.db.TheoryBlockEntity
 import com.mbaquero.claudecert.data.db.TopicEntity
 import com.mbaquero.claudecert.domain.ExamPresetData
+import com.mbaquero.claudecert.domain.IndexList
 import com.mbaquero.claudecert.domain.Question
 import com.mbaquero.claudecert.parser.ParsedDocument
 import com.mbaquero.claudecert.parser.ParsedQuestion
@@ -87,6 +88,7 @@ class ContentRepository(
                     QuestionEntity(
                         documentId = docId, topicId = topicId, topicKey = q.topicKey, stableKey = q.stableKey,
                         numberInTopic = q.numberInTopic, text = rq.text, correctIndex = rq.correctIndex,
+                        correctIndices = if (rq.correctIndices.size > 1) IndexList.encode(rq.correctIndices) else "",
                         explanation = q.explanation, page = q.page, issues = rq.remainingIssues.joinToString(",") { it.name },
                         relatedBlocks = q.relatedBlocks.joinToString(","), excluded = rq.excluded, editedByUser = rq.edited,
                     )
@@ -133,6 +135,8 @@ data class ReviewedQuestion(
     val text: String = parsed.text,
     val options: List<String> = parsed.options.map { it.text },
     val correctIndex: Int? = parsed.correctIndex,
+    /** All correct options; a single-element list (or empty) for a single-answer question. */
+    val correctIndices: List<Int> = if (correctIndex == parsed.correctIndex) parsed.correctIndices else listOfNotNull(correctIndex),
     val excluded: Boolean = false,
     val edited: Boolean = false,
 ) {
@@ -153,9 +157,11 @@ fun QuestionWithOptions.toDomain(): Question? {
     val correct = q.correctIndex ?: return null
     val opts = sortedOptions.map { it.text }
     if (correct !in opts.indices) return null
+    val all = IndexList.decode(q.correctIndices, correct)
+    if (all.any { it !in opts.indices }) return null
     return Question(
         key = q.stableKey, topicKey = q.topicKey, number = q.numberInTopic, text = q.text, options = opts,
-        correctIndex = correct, explanation = q.explanation,
+        correctIndex = all.first(), correctIndices = all, explanation = q.explanation,
         relatedBlocks = q.relatedBlocks.split(',').mapNotNull { it.trim().toIntOrNull() }, page = q.page,
     )
 }

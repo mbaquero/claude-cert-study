@@ -133,6 +133,34 @@ class QuestionLogicTest {
     }
 
     @Test
+    fun multipleResponseIsAllOrNothing() {
+        val answers = listOf(
+            setOf(1, 3) to setOf(1, 3), // exact: correct
+            setOf(1, 3) to setOf(1),    // partial: incorrect
+            setOf(1, 3) to setOf(1, 2), // one wrong: incorrect
+            setOf(1, 3) to emptySet(),  // unanswered
+            setOf(0) to setOf(0),       // single answer still works
+        )
+        val r = Scoring.scoreSets(answers, ScoringRules())
+        assertEquals(2, r.correct)
+        assertEquals(2, r.incorrect)
+        assertEquals(1, r.unanswered)
+    }
+
+    @Test
+    fun questionIsCorrectOnlyForTheExactSet() {
+        val q = Question("k", "T1", 1, "Q", listOf("a", "b", "c", "d", "e"), 1, null, emptyList(), 0, correctIndices = listOf(1, 4))
+        assertTrue(q.multi)
+        assertEquals(2, q.requiredSelections)
+        assertTrue(q.isCorrect(setOf(4, 1)))
+        assertFalse(q.isCorrect(setOf(1)))
+        assertFalse(q.isCorrect(setOf(1, 2)))
+        assertEquals(listOf(0, 3), OptionShuffler.correctDisplayIndices(listOf(4, 0, 2, 1, 3), listOf(1, 4)))
+        assertEquals(listOf(1, 4), IndexList.decode(IndexList.encode(setOf(4, 1)), null))
+        assertEquals(listOf(2), IndexList.decode("", 2))
+    }
+
+    @Test
     fun noPassThresholdMeansNoVerdict() {
         assertEquals(null, Scoring.score(listOf(0 to 0), ScoringRules(passPercent = null)).passed)
     }

@@ -31,8 +31,8 @@ class RelatedTheoryMatcher(topics: List<ParsedTopic>) {
 
     fun related(q: ParsedQuestion, limit: Int = 2): List<Int> {
         val docs = docsByTopic[q.topicKey] ?: return emptyList()
-        val answer = q.correctIndex?.let { q.options.getOrNull(it)?.text }
-            ?: q.options.joinToString(" ") { it.text }
+        val answer = q.correctIndices.mapNotNull { q.options.getOrNull(it)?.text }.joinToString(" ")
+            .ifEmpty { q.options.joinToString(" ") { it.text } }
         val queryTerms = (stems(q.text) + stems(answer) + stems(answer)).groupingBy { it }.eachCount()
         val scored = docs.map { d ->
             var s = 0.0

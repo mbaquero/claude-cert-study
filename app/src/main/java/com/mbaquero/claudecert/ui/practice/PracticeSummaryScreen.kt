@@ -1,5 +1,6 @@
 package com.mbaquero.claudecert.ui.practice
 
+import com.mbaquero.claudecert.domain.IndexList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -135,8 +136,9 @@ fun PracticeSummaryScreen(nav: NavHostController, sessionId: Long) {
                         Column(Modifier.padding(12.dp)) {
                             Text(r.questionText, style = MaterialTheme.typography.bodyMedium)
                             if (q != null) {
-                                Text(stringResource(R.string.your_answer, q.options.getOrElse(r.selectedIndex) { "?" }), style = MaterialTheme.typography.bodySmall, color = fb.wrong)
-                                Text(stringResource(R.string.correct_answer, q.options[q.correctIndex]), style = MaterialTheme.typography.bodySmall, color = fb.correct)
+                                val mine = IndexList.decode(r.selectedIndices, r.selectedIndex).map { q.options.getOrElse(it) { "?" } }
+                                Text(stringResource(if (mine.size > 1) R.string.your_answers else R.string.your_answer, mine.joinToString(" | ")), style = MaterialTheme.typography.bodySmall, color = fb.wrong)
+                                Text(stringResource(if (q.multi) R.string.correct_answers else R.string.correct_answer, q.correctIndices.joinToString(" | ") { q.options[it] }), style = MaterialTheme.typography.bodySmall, color = fb.correct)
                                 TextButton(onClick = { nav.navigate(Routes.reader(q.topicKey, q.relatedBlocks.firstOrNull() ?: -1)) }) {
                                     Text(stringResource(R.string.see_theory))
                                 }

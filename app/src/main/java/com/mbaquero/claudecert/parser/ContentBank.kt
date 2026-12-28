@@ -59,8 +59,13 @@ data class BankQuestion(
     val topic: String,
     val question: String,
     val options: List<String>,
-    /** Index of the correct option (0-based). */
+    /** Index of the correct option (0-based). For a multiple-response question, the first of [answers]. */
     val answer: Int,
+    /**
+     * All correct options (0-based) of a multiple-response question ("select two"). Empty for a
+     * single-answer question, whose only correct option is [answer].
+     */
+    val answers: List<Int> = emptyList(),
     /** Why the correct option is right, and why the distractors are wrong. */
     val explanation: String,
 )

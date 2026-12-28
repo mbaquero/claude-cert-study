@@ -36,6 +36,10 @@ class MigrationTest {
             assertEquals(16, c.getInt(0))
             assertEquals("SUBMITTED", c.getString(1))
         }
+        // v2: multiple-response columns default to empty (single-answer rows keep using the index columns).
+        migrated.query("SELECT correctDisplayIndices, selectedDisplayIndices FROM exam_response").use { assertEquals(0, it.count) }
+        migrated.query("SELECT correctIndices FROM question").use { assertEquals(0, it.count) }
+        migrated.query("SELECT selectedIndices, correctIndices FROM practice_response").use { assertEquals(0, it.count) }
         migrated.close()
     }
 

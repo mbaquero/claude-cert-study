@@ -55,6 +55,8 @@ data class ParsedQuestion(
     val explanation: String? = null,
     /** Identifier of the question in the bundled question bank. */
     val sourceId: String? = null,
+    /** All correct options, sorted. More than one for a multiple-response question. */
+    val correctIndices: List<Int> = listOfNotNull(correctIndex),
 )
 
 data class ExamPreset(

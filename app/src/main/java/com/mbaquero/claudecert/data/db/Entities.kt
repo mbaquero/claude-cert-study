@@ -91,6 +91,11 @@ data class QuestionEntity(
     val text: String,
     /** Index into the options (source order). Null means unknown: the question is not usable. */
     val correctIndex: Int?,
+    /**
+     * All correct options of a multiple-response question, comma-separated (source order).
+     * Empty for a single-answer question, whose answer is [correctIndex].
+     */
+    @ColumnInfo(defaultValue = "''") val correctIndices: String = "",
     /** Explanation provided by the source, if any. */
     val explanation: String?,
     val page: Int,
@@ -159,11 +164,15 @@ data class PracticeResponseEntity(
     val topicKey: String,
     val topicTitle: String,
     val questionText: String,
-    /** Index of the selected option in source order. */
+    /** Index of the selected option in source order (the first one, for a multiple-response question). */
     val selectedIndex: Int,
     val correctIndex: Int,
     val correct: Boolean,
     val answeredAt: Long,
+    /** All selected options of a multiple-response question, comma-separated; empty for single-answer. */
+    @ColumnInfo(defaultValue = "''") val selectedIndices: String = "",
+    /** All correct options of a multiple-response question, comma-separated; empty for single-answer. */
+    @ColumnInfo(defaultValue = "''") val correctIndices: String = "",
 )
 
 @Entity(tableName = "exam_attempt")
@@ -211,6 +220,13 @@ data class ExamResponseEntity(
     /** JSON array of related theory excerpts, captured at exam time. */
     val relatedTheoryJson: String,
     val relatedBlockPosition: Int?,
+    /**
+     * Multiple-response questions: all correct and all selected display indices, comma-separated.
+     * Empty for single-answer questions, which use [correctDisplayIndex] and [selectedDisplayIndex]
+     * (for multiple-response questions those hold the first index, or null when nothing is selected).
+     */
+    @ColumnInfo(defaultValue = "''") val correctDisplayIndices: String = "",
+    @ColumnInfo(defaultValue = "''") val selectedDisplayIndices: String = "",
 )
 
 @Entity(tableName = "question_stat")

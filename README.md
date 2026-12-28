@@ -8,23 +8,25 @@ works offline. It's an independent study aid, not affiliated with or endorsed by
 
 `app/src/main/assets/content.json` is generated from the Python files in `content-src/`:
 
-- **25 topics**, one per skill of the official exam blueprint (8 domains), each with study notes written
+- **24 topics**, one per objective of the official exam guide v1.1 blueprint (8 domains), each with study notes written
   from the courses of the Claude Developer learning path on the Anthropic Partner Academy
   (AI Capabilities and Limitations, AI Fluency for Builders, Claude Platform & Model Foundations,
   Claude Platform 101, Claude Code 101, Claude Code in Action, Introduction to MCP,
   Introduction to agent skills, Introduction to subagents) and the public Claude docs.
-- **259 multiple-choice questions** (4 options, one correct) with an explanation for each.
+- **392 questions** with an explanation for each: single-answer (4 options) and multiple-response
+  (5 options, select two), at least one of each per topic.
   They are unofficial practice questions, not real exam items.
-- **Real exam preset**: 53 questions, 120 minutes, pass mark 39/53 (≈72%, approximating the scaled
+- **Real exam preset**: 70 questions, 120 minutes, pass mark 51/70 (≈72%, approximating the scaled
   720/1000 cut score), with questions spread across skills by their blueprint weight.
-
-The official exam also has multiple-response items; this app only uses single-answer questions.
 
 ### Editing questions
 
 Each `content-src/dN.py` file has `TOPICS` (notes) and `Q` (questions as
-`(topic_key, question, [correct, wrong, wrong, wrong], explanation)`). The `oN.py` files override answer
-options. The correct answer is always written first; the build script places it in a balanced position.
+`(topic_key, question, [correct, wrong, wrong, wrong], explanation)`, or
+`(topic_key, question, [correct, correct, wrong, wrong, wrong], explanation, 2)` for multiple response).
+The `oN.py` files override answer options. The correct answer is always written first; the build script
+places it in a balanced position. New questions go at the end of `d9.py`, which is loaded last, so the
+answer positions (and stable keys) of existing questions don't shift.
 
 ```bash
 python3 content-src/build.py app/src/main/assets/content.json

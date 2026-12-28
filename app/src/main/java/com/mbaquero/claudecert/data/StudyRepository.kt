@@ -8,6 +8,7 @@ import com.mbaquero.claudecert.data.db.PracticeResponseEntity
 import com.mbaquero.claudecert.data.db.PracticeSessionEntity
 import com.mbaquero.claudecert.data.db.QuestionStatEntity
 import com.mbaquero.claudecert.domain.ExamConfig
+import com.mbaquero.claudecert.domain.IndexList
 import com.mbaquero.claudecert.domain.OptionShuffler
 import com.mbaquero.claudecert.domain.PracticeConfig
 import com.mbaquero.claudecert.domain.PracticeMode
@@ -94,8 +95,13 @@ class StudyRepository(
     suspend fun practiceSession(id: Long) = practiceDao.session(id)
     suspend fun practiceResponses(id: Long) = practiceDao.responses(id)
 
-    suspend fun answerPractice(sessionId: Long, position: Int, question: Question, topicTitle: String, selected: Int): Boolean {
-        val correct = selected == question.correctIndex
+    suspend fun answerPractice(sessionId: Long, position: Int, question: Question, topicTitle: String, selected: Int): Boolean =
+        answerPractice(sessionId, position, question, topicTitle, setOf(selected))
+
+    /** Records a practice answer; [selected] holds source indices (several for a multiple-response question). */
+    suspend fun answerPractice(sessionId: Long, position: Int, question: Question, topicTitle: String, selected: Set<Int>): Boolean {
+        require(selected.isNotEmpty())
+        val correct = question.isCorrect(selected)
         val now = clock()
         db.withTransaction {
             val session = practiceDao.session(sessionId) ?: return@withTransaction
@@ -103,8 +109,10 @@ class StudyRepository(
             practiceDao.insertResponse(
                 PracticeResponseEntity(
                     sessionId = sessionId, position = position, questionKey = question.key, topicKey = question.topicKey,
-                    topicTitle = topicTitle, questionText = question.text, selectedIndex = selected,
+                    topicTitle = topicTitle, questionText = question.text, selectedIndex = selected.min(),
                     correctIndex = question.correctIndex, correct = correct, answeredAt = now,
+                    selectedIndices = if (question.multi) IndexList.encode(selected) else "",
+                    correctIndices = if (question.multi) IndexList.encode(question.correctIndices) else "",
                 )
             )
             practiceDao.updateSession(
@@ -152,12 +160,14 @@ class StudyRepository(
         val docHash = db.contentDao().activeDocument()?.fileHash.orEmpty()
         val responses = selected.mapIndexed { i, q ->
             val order = OptionShuffler.order(q.options, config.shuffleOptions, random)
+            val correctDisplay = OptionShuffler.correctDisplayIndices(order, q.correctIndices)
             val related = content.relatedTheory(q)
             ExamResponseEntity(
                 examId = 0, position = i, questionKey = q.key, topicKey = q.topicKey,
                 topicTitle = topicTitles[q.topicKey] ?: q.topicKey, questionText = q.text,
                 optionsJson = json.encodeToString(order.map { q.options[it] }),
-                correctDisplayIndex = OptionShuffler.correctDisplayIndex(order, q.correctIndex),
+                correctDisplayIndex = correctDisplay.first(),
+                correctDisplayIndices = if (q.multi) IndexList.encode(correctDisplay) else "",
                 selectedDisplayIndex = null, isCorrect = null, explanation = q.explanation,
                 relatedTheoryJson = json.encodeToString(related.map { it.text }),
                 relatedBlockPosition = related.firstOrNull()?.position,
@@ -191,6 +201,13 @@ class StudyRepository(
         examDao.setAnswer(examId, position, selected)
     }
 
+    /** Sets the selected display indices of a multiple-response exam question (empty = unanswered). */
+    suspend fun setExamAnswers(examId: Long, position: Int, selected: Set<Int>) {
+        val exam = examDao.attempt(examId) ?: return
+        if (exam.status != STATUS_IN_PROGRESS) return
+        examDao.setAnswer(examId, position, selected.minOrNull(), IndexList.encode(selected))
+    }
+
     suspend fun saveExamProgress(examId: Long, index: Int, elapsedSec: Int) = examDao.saveProgress(examId, index, elapsedSec)
 
     /** Scores the exam and stores the result before anything is shown to the user. */
@@ -201,10 +218,12 @@ class StudyRepository(
             if (exam.status != STATUS_IN_PROGRESS) return@withTransaction
             val config = json.decodeFromString<ExamConfig>(exam.configJson)
             val responses = examDao.responses(examId)
-            val score = Scoring.score(responses.map { it.correctDisplayIndex to it.selectedDisplayIndex }, config.scoring)
+            val sets = responses.map { correctDisplaySet(it) to selectedDisplaySet(it) }
+            val score = Scoring.scoreSets(sets, config.scoring)
             val now = clock()
-            examDao.updateResponses(responses.map { r ->
-                r.copy(isCorrect = r.selectedDisplayIndex?.let { it == r.correctDisplayIndex })
+            examDao.updateResponses(responses.mapIndexed { i, r ->
+                val (c, s) = sets[i]
+                r.copy(isCorrect = if (s.isEmpty()) null else s == c)
             })
             examDao.updateAttempt(
                 exam.copy(
@@ -213,9 +232,10 @@ class StudyRepository(
                     percent = score.accuracyPercent, passed = score.passed, elapsedSec = elapsedSec,
                 )
             )
-            responses.forEach { r ->
+            responses.forEachIndexed { i, r ->
                 // Unanswered questions count as not mastered for practice prioritization.
-                recordStat(r.questionKey, r.topicKey, r.selectedDisplayIndex == r.correctDisplayIndex, now)
+                val (c, s) = sets[i]
+                recordStat(r.questionKey, r.topicKey, s.isNotEmpty() && s == c, now)
             }
             result = score
         }
@@ -232,6 +252,9 @@ class StudyRepository(
     suspend fun recurringExamMistakes() = examDao.recurringExamMistakes()
 
     fun decodeOptions(r: ExamResponseEntity): List<String> = json.decodeFromString(r.optionsJson)
+
+    fun correctDisplaySet(r: ExamResponseEntity): Set<Int> = IndexList.decode(r.correctDisplayIndices, r.correctDisplayIndex).toSet()
+    fun selectedDisplaySet(r: ExamResponseEntity): Set<Int> = IndexList.decode(r.selectedDisplayIndices, r.selectedDisplayIndex).toSet()
     fun decodeTheory(r: ExamResponseEntity): List<String> = runCatching { json.decodeFromString<List<String>>(r.relatedTheoryJson) }.getOrDefault(emptyList())
     fun decodeExamConfig(e: ExamAttemptEntity): ExamConfig = json.decodeFromString(e.configJson)
     fun decodePracticeConfig(s: PracticeSessionEntity): PracticeConfig = json.decodeFromString(s.configJson)

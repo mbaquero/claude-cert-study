@@ -38,8 +38,9 @@ class ExportManager(private val context: Context, private val study: StudyReposi
             answers = study.examResponses(e.id).map { r ->
                 val opts = study.decodeOptions(r)
                 ExportedAnswer(
-                    r.position + 1, r.topicTitle, r.questionText, opts, opts.getOrElse(r.correctDisplayIndex) { "" },
-                    r.selectedDisplayIndex?.let { opts.getOrNull(it) }, r.isCorrect,
+                    r.position + 1, r.topicTitle, r.questionText, opts,
+                    study.correctDisplaySet(r).sorted().mapNotNull { opts.getOrNull(it) }.joinToString(" | "),
+                    study.selectedDisplaySet(r).sorted().mapNotNull { opts.getOrNull(it) }.joinToString(" | ").ifEmpty { null }, r.isCorrect,
                 )
             },
         )

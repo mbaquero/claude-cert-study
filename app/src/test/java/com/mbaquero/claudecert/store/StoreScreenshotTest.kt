@@ -53,7 +53,7 @@ class StoreScreenshotTest {
         // Some realistic history: a few topics read and three mock exams with improving scores.
         topics.take(6).forEach { c.user.setCompleted(it.key, true, it.blockCount) }
         listOf(0.55, 0.68, 0.81).forEachIndexed { n, rate ->
-            val id = c.study.startExam(ExamConfig(questionCount = 53, scoring = ScoringRules(passPercent = 72.0)), titles)
+            val id = c.study.startExam(ExamConfig(questionCount = 70, scoring = ScoringRules(passPercent = 72.0)), titles)
             c.study.examResponses(id).forEachIndexed { i, r ->
                 val right = (i * 37 + n * 11) % 100 < rate * 100
                 c.study.setExamAnswer(id, r.position, if (right) r.correctDisplayIndex else (r.correctDisplayIndex + 1) % 4)

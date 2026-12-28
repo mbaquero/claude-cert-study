@@ -203,7 +203,7 @@ private fun StatsTab(vm: ProgressViewModel, nav: NavHostController) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(12.dp)) {
                         Text(m.question?.text ?: stringResource(R.string.question_not_in_material), style = MaterialTheme.typography.bodyMedium)
-                        m.question?.let { q -> Text(stringResource(R.string.correct_answer, q.options[q.correctIndex]), style = MaterialTheme.typography.bodySmall, color = fb.correct) }
+                        m.question?.let { q -> Text(stringResource(if (q.multi) R.string.correct_answers else R.string.correct_answer, q.correctIndices.joinToString(" | ") { q.options[it] }), style = MaterialTheme.typography.bodySmall, color = fb.correct) }
                         Text(stringResource(R.string.missed_times, m.wrong, m.attempts), style = MaterialTheme.typography.labelMedium, color = fb.wrong)
                     }
                 }

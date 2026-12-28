@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Cancel
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -261,6 +263,8 @@ fun OptionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** Multiple-response question: options are checkboxes (square badges) instead of radio buttons. */
+    multi: Boolean = false,
 ) {
     val fb = LocalFeedbackColors.current
     val scheme = MaterialTheme.colorScheme
@@ -279,13 +283,13 @@ fun OptionCard(
     }
     OutlinedCard(
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .selectable(selected = state == OptionState.SELECTED, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = state == OptionState.SELECTED, enabled = enabled, role = if (multi) Role.Checkbox else Role.RadioButton, onClick = onClick),
         colors = CardDefaults.outlinedCardColors(containerColor = container, contentColor = content),
         border = BorderStroke(if (state == OptionState.IDLE || state == OptionState.DISABLED) 1.dp else 2.dp, border),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
-                shape = CircleShape,
+                shape = if (multi) RoundedCornerShape(8.dp) else CircleShape,
                 color = if (state == OptionState.IDLE || state == OptionState.DISABLED) scheme.surfaceVariant else border,
                 contentColor = if (state == OptionState.IDLE || state == OptionState.DISABLED) scheme.onSurfaceVariant else scheme.surface,
                 modifier = Modifier.size(32.dp),
@@ -420,7 +424,7 @@ fun ExplanationCard(explanation: String?, modifier: Modifier = Modifier) {
 
 /** Large result banner after answering a question. */
 @Composable
-fun FeedbackBanner(correct: Boolean, correctAnswer: String, modifier: Modifier = Modifier) {
+fun FeedbackBanner(correct: Boolean, correctAnswer: String, modifier: Modifier = Modifier, multi: Boolean = false) {
     val fb = LocalFeedbackColors.current
     Card(
         modifier.fillMaxWidth(),
@@ -436,7 +440,7 @@ fun FeedbackBanner(correct: Boolean, correctAnswer: String, modifier: Modifier =
                     stringResource(if (correct) R.string.feedback_correct else R.string.feedback_wrong),
                     style = MaterialTheme.typography.titleLarge,
                 )
-                Text(stringResource(R.string.feedback_correct_answer, correctAnswer), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(if (multi) R.string.feedback_correct_answers else R.string.feedback_correct_answer, correctAnswer), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -444,3 +448,13 @@ fun FeedbackBanner(correct: Boolean, correctAnswer: String, modifier: Modifier =
 
 @Composable
 fun rememberNow(): Long = remember { System.currentTimeMillis() }
+
+/** "Select 2 answers. · 1 of 2 selected" shown above the options of a multiple-response question. */
+@Composable
+fun MultiSelectHint(required: Int, selected: Int, modifier: Modifier = Modifier) {
+    Text(
+        pluralStringResource(R.plurals.select_n_options, required, required) + "  ·  " +
+            stringResource(R.string.multi_selected_of, selected, required),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary, modifier = modifier,
+    )
+}

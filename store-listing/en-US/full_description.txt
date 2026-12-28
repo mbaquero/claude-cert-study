@@ -1,18 +1,18 @@
 Get ready for the Claude Certified Developer – Foundations exam (CCDV-F) with study notes, instant-feedback quizzes and timed mock exams that follow the official exam blueprint.
 
 STUDY NOTES FOR EVERY EXAM SKILL
-• 25 topics, one for each skill in the official blueprint, grouped into the 8 exam domains
+• 24 topics, one for each objective in the official exam guide blueprint, grouped into the 8 exam domains
 • Agents and workflows, the Claude API, Claude Code, evals and debugging, model selection and cost, prompt and context engineering, security and safety, tools and MCP
 • Search, bookmarks and reading progress, so you always know what's left
 
 LIVE QUESTIONS WITH INSTANT FEEDBACK
-• 259 multiple-choice practice questions
+• 392 practice questions, including multiple-response items
 • Practice by topic or with a random mix
 • Every answer is explained, with the related study notes one tap away
 • Missed and unseen questions come first, so your practice goes where it's needed
 
 REALISTIC MOCK EXAMS
-• Real exam format: 53 questions in 120 minutes, spread across the skills by their blueprint weight
+• Real exam format: 70 questions in 120 minutes, spread across the skills by their blueprint weight
 • Or build a custom exam: choose topics, length, timer and pass mark
 • No answers are shown until you submit, then review every question with filters
 

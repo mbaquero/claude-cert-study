@@ -13,7 +13,27 @@ data class Question(
     val explanation: String?,
     val relatedBlocks: List<Int>,
     val page: Int,
-)
+    /** All correct options (source order), sorted. More than one for a multiple-response question. */
+    val correctIndices: List<Int> = listOf(correctIndex),
+) {
+    /** Multiple-response question: the user must select exactly [requiredSelections] options. */
+    val multi: Boolean get() = correctIndices.size > 1
+    val requiredSelections: Int get() = correctIndices.size
+
+    /** All-or-nothing: correct only if exactly the correct options are selected. */
+    fun isCorrect(selected: Collection<Int>): Boolean = selected.toSet() == correctIndices.toSet()
+}
+
+/** Comma-separated option indices as stored in the database ("" = none). */
+object IndexList {
+    fun encode(indices: Collection<Int>): String = indices.sorted().joinToString(",")
+
+    /** Parses [value]; an empty value falls back to the single-index column ([fallback]), if any. */
+    fun decode(value: String?, fallback: Int?): List<Int> {
+        val parsed = value.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }
+        return parsed.ifEmpty { listOfNotNull(fallback) }.distinct().sorted()
+    }
+}
 
 /** Answer history of a question across practice sessions and exams. */
 data class QuestionHistory(val attempts: Int, val correctCount: Int, val lastCorrect: Boolean)

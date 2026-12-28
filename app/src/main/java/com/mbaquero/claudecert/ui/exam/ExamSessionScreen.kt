@@ -60,6 +60,7 @@ import com.mbaquero.claudecert.R
 import com.mbaquero.claudecert.data.StudyRepository
 import com.mbaquero.claudecert.ui.components.AppScaffold
 import com.mbaquero.claudecert.ui.components.LoadingBox
+import com.mbaquero.claudecert.ui.components.MultiSelectHint
 import com.mbaquero.claudecert.ui.components.OptionCard
 import com.mbaquero.claudecert.ui.components.OptionState
 import com.mbaquero.claudecert.ui.components.appViewModel
@@ -76,8 +77,20 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Exam question as shown during the exam: no correct answer, explanation or theory is loaded. */
-data class ExamItem(val topicTitle: String, val text: String, val options: List<String>, val selected: Int?)
+/**
+ * Exam question as shown during the exam: no correct answer, explanation or theory is loaded, only how
+ * many options must be selected ([required] > 1 for a multiple-response question, as the real exam states).
+ */
+data class ExamItem(
+    val topicTitle: String,
+    val text: String,
+    val options: List<String>,
+    val selected: Set<Int>,
+    val required: Int = 1,
+) {
+    val multi: Boolean get() = required > 1
+    val answered: Boolean get() = selected.isNotEmpty()
+}
 
 data class ExamUi(
     val items: List<ExamItem>,
@@ -85,7 +98,7 @@ data class ExamUi(
     val elapsedSec: Int,
     val timeLimitSec: Int?,
 ) {
-    val answered: Int get() = items.count { it.selected != null }
+    val answered: Int get() = items.count { it.answered }
     val remainingSec: Int? get() = timeLimitSec?.let { (it - elapsedSec).coerceAtLeast(0) }
 }
 
@@ -102,7 +115,7 @@ class ExamSessionViewModel(private val c: AppContainer, private val examId: Long
             val exam = c.study.exam(examId)
             if (exam == null || exam.status != StudyRepository.STATUS_IN_PROGRESS) { _done.value = true; return@launch }
             val items = c.study.examResponses(examId).map { r ->
-                ExamItem(r.topicTitle, r.questionText, c.study.decodeOptions(r), r.selectedDisplayIndex)
+                ExamItem(r.topicTitle, r.questionText, c.study.decodeOptions(r), c.study.selectedDisplaySet(r), c.study.correctDisplaySet(r).size)
             }
             _ui.value = ExamUi(items, exam.currentIndex.coerceIn(0, items.size - 1), exam.elapsedSec, exam.timeLimitSec)
             resume()
@@ -133,9 +146,18 @@ class ExamSessionViewModel(private val c: AppContainer, private val examId: Long
 
     fun select(display: Int) {
         val s = _ui.value ?: return
-        val newValue = if (s.items[s.index].selected == display) null else display // tap again to clear
+        val item = s.items[s.index]
+        val newValue: Set<Int> = when {
+            display in item.selected -> item.selected - display // tap again to clear
+            !item.multi -> setOf(display)
+            item.selected.size >= item.required -> return // at the limit: clear one first
+            else -> item.selected + display
+        }
         _ui.update { u -> u?.copy(items = u.items.toMutableList().also { it[u.index] = it[u.index].copy(selected = newValue) }) }
-        viewModelScope.launch { c.study.setExamAnswer(examId, s.index, newValue) }
+        viewModelScope.launch {
+            if (item.multi) c.study.setExamAnswers(examId, s.index, newValue)
+            else c.study.setExamAnswer(examId, s.index, newValue.firstOrNull())
+        }
     }
 
     fun goTo(i: Int) {
@@ -239,13 +261,14 @@ fun ExamSessionScreen(nav: NavHostController, examId: Long) {
                 Column(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
                     Text(item.topicTitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     Text(item.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 4.dp))
+                    if (item.multi) MultiSelectHint(item.required, item.selected.size, Modifier.padding(top = 8.dp))
                 }
             }
             item.options.forEachIndexed { i, o ->
                 item(key = "o-${s.index}-$i") {
                     OptionCard(
-                        optionLetter(i), o, if (item.selected == i) OptionState.SELECTED else OptionState.IDLE,
-                        onClick = { vm.select(i) }, modifier = Modifier.widthIn(max = 720.dp),
+                        optionLetter(i), o, if (i in item.selected) OptionState.SELECTED else OptionState.IDLE,
+                        onClick = { vm.select(i) }, modifier = Modifier.widthIn(max = 720.dp), multi = item.multi,
                     )
                 }
             }
@@ -265,7 +288,7 @@ fun ExamSessionScreen(nav: NavHostController, examId: Long) {
                     Spacer(Modifier.height(12.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         s.items.forEachIndexed { i, it ->
-                            val answered = it.selected != null
+                            val answered = it.answered
                             val desc = stringResource(if (answered) R.string.cd_question_answered else R.string.cd_question_unanswered, i + 1)
                             Surface(
                                 onClick = { vm.goTo(i); showOverview = false },
